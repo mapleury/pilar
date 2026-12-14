@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  color: #111;
+  background:
+    radial-gradient(60rem 40rem at 0% 0%, rgba(56, 93, 214, 0.20), transparent 70%),
+    radial-gradient(50rem 36rem at 100% 15%, rgba(251, 115, 42, 0.18), transparent 70%),
+    radial-gradient(55rem 40rem at 50% 100%, rgba(56, 93, 214, 0.12), transparent 70%),
+    #fff;
+  background-attachment: fixed;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* Frosted card. Utility classes (e.g. border-accent) still override it. */
+  .glass { @apply border border-white/80 bg-white/55 shadow-lg shadow-accent/10 backdrop-blur-xl; }
+  .btn-primary { @apply bg-accent text-white shadow-md shadow-accent/30 transition hover:brightness-110; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Tutorial highlight: a soft blue gradient ring that pulses. */
+.tour-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 4px;
+  background: linear-gradient(135deg, #385dd6, #a9bbf5, #385dd6);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.tour-ring { animation: tour-pulse 1.8s ease-in-out infinite; }
+@keyframes tour-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 93, 214, 0.45); }
+  50% { box-shadow: 0 0 0 12px rgba(56, 93, 214, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-ring { animation: none; }
+  html { scroll-behavior: auto; }
+}

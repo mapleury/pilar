@@ -1,0 +1,39 @@
+--- a/lib/Kisi.ts
++++ b/lib/Kisi.ts
+@@ -1,7 +1,8 @@
+ /**
+  * TKA SMA/SMK 2026 outline (kisi-kisi) versus what Pilar teaches.
+- * Scope wording follows the Pusmendik outline as reported by Medcom (23 Sep 2026) and the
+- * Kemendikdasmen help center. These are secondary sources: check them against the official PDF.
++ * Mathematics scope follows the Pusmendik outline as reported by Medcom (23 Sep 2026) and the Kemendikdasmen help center.
++ * Fisika follows the official page and Perka BSKAP 045/H/AN/2025 (quoted via search snippets; the site blocks automated fetching).
++ * Kimia is still unverified. Check every course against the official PDF before release.
+  */
+ import type { SubjectId } from "./data";
+ 
+@@ -48,7 +49,8 @@
+   { id: "fis-kinematika", course: "Fisika", name: "Kinematika", scope: [
+     { item: "Gerak lurus", topics: [ref("physics", 0)] },
+     { item: "Gerak parabola", topics: [ref("physics", 1)] },
+-    todo("Gerak melingkar beraturan"),
++    { item: "Gerak melingkar beraturan", topics: [ref("physics", 2)] },
++    { item: "Pengukuran", topics: [], note: "Disebut satu sumber sekunder (bisadanedu), belum terkonfirmasi di halaman resmi." },
+   ] },
+   { id: "fis-dinamika", course: "Fisika", name: "Dinamika", scope: [todo("Hukum Newton"), todo("Momentum"), todo("Impuls")] },
+   { id: "fis-fluida", course: "Fisika", name: "Fluida", scope: [todo("Hukum Pascal"), todo("Hukum Archimedes"), todo("Asas Bernoulli")] },
+--- a/tests/kisi.test.ts
++++ b/tests/kisi.test.ts
+@@ -20,9 +20,9 @@
+   const c = Object.fromEntries(coverageByCourse().map((x) => [x.course, x]));
+   assert.equal(c.Matematika.percent, 100);
+   assert.deepEqual(c.Matematika.missing, []);
+-  assert.equal(c.Fisika.taught, 2);
+-  assert.ok(c.Fisika.missing.includes("Gerak melingkar beraturan"));
+-  assert.ok(!c.Fisika.missing.includes("Gerak lurus") && !c.Fisika.missing.includes("Gerak parabola"));
++  assert.equal(c.Fisika.taught, 3);
++  for (const done of ["Gerak lurus", "Gerak parabola", "Gerak melingkar beraturan"]) assert.ok(!c.Fisika.missing.includes(done), done);
++  assert.ok(c.Fisika.missing.includes("Hukum Newton"));
+   assert.equal(c.Kimia.taught, 0);
+   assert.equal(c.Matematika.taught + c.Matematika.missing.length, c.Matematika.total);
+ });
+\ No newline at end of file
