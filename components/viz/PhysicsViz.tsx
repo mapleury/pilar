@@ -3,7 +3,8 @@
 import { Line } from "@react-three/drei";
 import { useState } from "react";
 import { circular, glbbPosition, glbbVelocity, linearKind, projectile, projectileAt, stopTime, sweptAngle } from "@/lib/physics";
-import { GREEN, ORANGE, type P3, usePlayer } from "./physicsKit";
+import { GREEN, ORANGE, type P3, useClock, usePlayer } from "./physicsKit";
+import { ConceptBar, useConcept } from "./lab";
 import DynamicsViz from "./DynamicsViz";
 import ElectricViz from "./ElectricViz";
 import FluidViz from "./FluidViz";
@@ -96,8 +97,12 @@ function ParabolaTopic() {
   const [t, setT] = useState(0.8);
   const p = projectile(v0, deg);
   const comp = projectile(v0, 90 - deg);
-  const tt = Math.min(t, p.flightTime);
-  const player = usePlayer(tt, p.flightTime, setT);
+  const c = useConcept(6);
+  const clk = useClock();
+  const tt = c.engaged ? c.progress * p.flightTime : Math.min(t, p.flightTime);
+  const phase = tt < p.flightTime * 0.45 ? 0 : tt <= p.flightTime * 0.55 ? 1 : 2; // naik, puncak, turun
+  const pls = 1 + 0.3 * Math.sin(clk * 8);
+  const player = { stop: c.stop };
 
   // One scale for the main shot and its complementary angle, so the two paths can be compared.
   const wide = Math.max(p.range, comp.range, 1);
@@ -118,19 +123,22 @@ function ParabolaTopic() {
           <Line points={path(v0, deg, p.flightTime)} color={ACCENT} lineWidth={3.5} />
           <Line points={[[bx, by, 0], [bx, 0, 0]]} color="#9AA3BD" lineWidth={1.2} dashed dashSize={0.1} gapSize={0.08} />
           <mesh position={[bx, by, 0]}><sphereGeometry args={[0.2, 24, 24]} /><meshStandardMaterial color={INK} /></mesh>
-          <Line points={[[bx, by, 0.05], [bx + now.vx * arrow, by, 0.05]]} color={ORANGE} lineWidth={4} />
-          {Math.abs(now.vy) > 0.05 && <Line points={[[bx, by, 0.05], [bx, by + now.vy * arrow, 0.05]]} color={GREEN} lineWidth={4} />}
+          <Line points={[[bx, by, 0.05], [bx + now.vx * arrow, by, 0.05]]} color={ORANGE} lineWidth={c.engaged && phase === 1 ? 8 : 4} />
+          {Math.abs(now.vy) > 0.05 && <Line points={[[bx, by, 0.05], [bx, by + now.vy * arrow, 0.05]]} color={GREEN} lineWidth={c.engaged && phase !== 1 ? 8 : 4} />}
+          <Label position={[bx + now.vx * arrow + 0.5, by, 0.05]}>vₓ = {fmt(now.vx, 1)}</Label>
+          <Label position={[bx, by + now.vy * arrow + (now.vy >= 0 ? 0.45 : -0.45), 0.05]}>vᵧ = {fmt(now.vy, 1)}</Label>
+          {c.engaged && phase === 1 && <mesh position={[bx, by, 0]} scale={pls}><torusGeometry args={[0.45, 0.04, 8, 32]} /><meshStandardMaterial color={GREEN} /></mesh>}
           <Label position={[X(p.range / 2), p.maxHeight * k + 0.6, 0]}>tertinggi {fmt(p.maxHeight, 1)} m</Label>
           <Label position={[X(p.range), -0.55, 0]}>R = {fmt(p.range, 1)} m</Label>
         </Stage>
       }
       controls={
         <>
+          <ConceptBar c={c} active={phase} steps={["Naik: vᵧ mengecil karena g", "Puncak: vᵧ = 0, vₓ tetap", "Turun: vᵧ berbalik arah"]} />
           <Slider label="Kecepatan awal v₀" value={v0} min={5} max={30} step={1} onChange={(n) => { setV0(n); player.stop(); setT(0); }} unit=" m/s" />
           <Slider label="Sudut tembak θ" value={deg} min={5} max={85} step={1} onChange={(n) => { setDeg(n); player.stop(); setT(0); }} unit="°" />
           <Slider label="Waktu t" value={tt} min={0} max={p.flightTime} step={0.05} onChange={(n) => { setT(n); player.stop(); }} unit=" s" />
           <div className="flex flex-wrap items-center gap-1.5">
-            <SmallButton onClick={player.toggle}>{player.playing ? "Jeda" : "Putar"}</SmallButton>
             {[30, 45, 60].map((d) => <SmallButton key={d} onClick={() => { player.stop(); setDeg(d); setT(0); }}>{d}°</SmallButton>)}
           </div>
           <p className="text-xs text-muted">Biru = lintasan, oranye putus-putus = sudut pelengkap ({90 - deg}°). Panah oranye = vₓ, panah hijau = vᵧ.</p>

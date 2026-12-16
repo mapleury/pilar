@@ -5,6 +5,7 @@ import { geometriDatar } from "./content/geometriDatar";
 import { fisika } from "./content/fisika";
 import { kimia } from "./content/kimia";
 import { pertidaksamaan } from "./content/pertidaksamaan";
+import { review } from "./content/review";
 export type SubjectId = "geometry" | "algebra" | "trigonometry" | "statistics" | "physics" | "chemistry";
 export type Level = "Easy" | "Medium" | "Hard";
 
@@ -42,6 +43,9 @@ export interface Topic {
   formulas: string[];
   instructions: string;
   example: { problem: string; steps: string[] };
+  intuition?: string; // real-world picture, filled from content/review.ts
+  trap?: string; // common TKA mistake
+  recall?: { front: string; answer: string; explanation: string }[]; // 3 hand-written recall cards
 }
 export interface Subject {
   id: SubjectId;
@@ -184,7 +188,7 @@ export const subjects: Subject[] = [
         formulas: ["bˣ · bʸ = bˣ⁺ʸ", "bˣ / bʸ = bˣ⁻ʸ", "(bˣ)ʸ = bˣʸ", "log_b(y) = x  ⇔  bˣ = y", "log_b(MN) = log_b M + log_b N"],
         instructions: "Ubah basis dan x. Bandingkan kurva biru bˣ dengan kurva gelap log_b(x), keduanya bercermin pada garis putus-putus.",
         example: {
-          problem: "Selesaikan 2^(x + 1) = 32.",
+          problem: "Selesaikan 2⁽ˣ⁺¹⁾ = 32.",
           steps: ["Tulis 32 sebagai pangkat 2: 32 = 2⁵.", "Basisnya sama, maka pangkatnya sama: x + 1 = 5.", "Jadi x = 4."],
         },
       },
@@ -459,3 +463,5 @@ export const subjects: Subject[] = [
 export const subjectById = (id: SubjectId) => subjects.find((s) => s.id === id)!;
 export const levelOrder: Level[] = ["Easy", "Medium", "Hard"];
 export const levelLabel: Record<Level, string> = { Easy: "Dasar", Medium: "Menengah", Hard: "Lanjut" };
+
+for (const s of subjects) s.topics.forEach((t, i) => Object.assign(t, review[s.id][i]));

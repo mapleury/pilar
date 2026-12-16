@@ -2,6 +2,8 @@
 
 import { Line } from "@react-three/drei";
 import { useState } from "react";
+import { momentumPresets, newtonPresets, seesawPresets } from "@/lib/experiments";
+import { ExperimentPanel } from "./lab";
 import { collide, kinetic, pulledBlock, seesawTorque } from "@/lib/physicsMore";
 import { GREEN, ORANGE, RED, clamp, usePlayer } from "./physicsKit";
 import { ACCENT, INK, Label, Pills, Readout, Slider, SmallButton, Stage, VizShell, fmt } from "./shared";
@@ -44,6 +46,7 @@ function Newton() {
           <Slider label="Waktu t" value={t} min={0} max={4} step={0.1} onChange={(n) => { setT(n); stop(); }} unit=" s" />
           <div className="flex flex-wrap gap-1.5"><SmallButton onClick={player.toggle}>{player.playing ? "Jeda" : "Putar"}</SmallButton><SmallButton onClick={() => { stop(); setT(0); }}>Ulang</SmallButton></div>
           <p className="text-xs text-muted">Oranye = gaya tarik, merah = gesekan, hijau = gaya normal (atas) dan berat (bawah).</p>
+          <ExperimentPanel presets={newtonPresets} onApply={(p) => { setM(p.m); setF(p.F); setMu(p.mu); player.stop(); setT(p.t); player.toggle(); }} />
         </>
       }
       readout={
@@ -101,6 +104,7 @@ function Momentum() {
           <Slider label="Kecepatan B" value={v2} min={-8} max={8} step={1} onChange={setV2} unit=" m/s" />
           <Pills<Kind> options={[{ id: "lenting", label: "Lenting sempurna" }, { id: "sebagian", label: "Lenting sebagian" }, { id: "tidak", label: "Tidak lenting" }]} value={kind} onChange={setKind} />
           <Pills<"sebelum" | "sesudah"> options={[{ id: "sebelum", label: "Sebelum" }, { id: "sesudah", label: "Sesudah" }]} value={after ? "sesudah" : "sebelum"} onChange={(v) => setAfter(v === "sesudah")} />
+          <ExperimentPanel presets={momentumPresets} onApply={(p) => { setM1(p.m1); setV1(p.v1); setM2(p.m2); setV2(p.v2); setKind(p.kind); setAfter(false); }} />
         </>
       }
       readout={
@@ -148,6 +152,7 @@ function Seesaw() {
           <Slider label="Massa kanan" value={mR} min={10} max={60} step={5} onChange={setMR} unit=" kg" />
           <Slider label="Jarak kanan dari tumpu" value={dR} min={0.5} max={3} step={0.1} onChange={setDR} unit=" m" />
           <SmallButton onClick={() => setDR(Math.round(((mL * dL) / mR) * 100) / 100)}>Seimbangkan</SmallButton>
+          <ExperimentPanel presets={seesawPresets} onApply={(p) => { setML(p.mL); setDL(p.dL); setMR(p.mR); setDR(p.dR); }} />
         </>
       }
       readout={

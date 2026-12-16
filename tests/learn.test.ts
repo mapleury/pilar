@@ -27,7 +27,7 @@ test("every topic path alternates content and checkpoints and ends with the fina
     const last = steps[steps.length - 1];
     assert.ok(last.kind === "check" && last.final, `${t.title} ends with the final checkpoint`);
     assert.equal(steps.filter((x) => x.kind === "check" && x.final).length, 1);
-    steps.forEach((x, i) => { if (x.kind === "check") assert.equal(steps[i - 1].kind, "card", "no two checkpoints in a row"); });
+    steps.forEach((x, i) => { if (x.kind === "check") assert.notEqual(steps[i - 1].kind, "check", "no two checkpoints in a row"); });
   }
 });
 

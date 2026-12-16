@@ -39,7 +39,7 @@ export const kisi: KisiElement[] = [
     { item: "Jarak antar objek geometri", topics: [ref("geometry", 4)] },
   ] },
   { id: "mat-data", course: "Matematika", name: "Data dan Peluang", scope: [
-    { item: "Penyajian data", topics: [ref("statistics", 0), ref("statistics", 3)], partial: true, note: "Diagram batang dan histogram ada; diagram lingkaran dan garis belum." },
+    { item: "Penyajian data", topics: [ref("statistics", 0), ref("statistics", 3)] },
     { item: "Ukuran pemusatan", topics: [ref("statistics", 0)] },
     { item: "Peluang", topics: [ref("statistics", 1)] },
     { item: "Kombinasi", topics: [ref("statistics", 4)] },

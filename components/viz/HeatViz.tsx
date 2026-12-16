@@ -4,6 +4,7 @@ import { Line } from "@react-three/drei";
 import { useState } from "react";
 import { R_GAS, type Process, WATER, gasPressure, heatWater, surfaceTemperature, thermoProcess } from "@/lib/physicsMore";
 import { GREEN, ORANGE, P3, RED, SKY, YELLOW, clamp, mix, tri, useClock } from "./physicsKit";
+import { ConceptBar, useConcept } from "./lab";
 import { ACCENT, INK, Label, Pills, Readout, Slider, Stage, VizShell, fmt } from "./shared";
 
 /* ---------- Kalor: kurva pemanasan es menjadi uap ---------- */
@@ -12,11 +13,17 @@ function Heating() {
   const [kJ, setKJ] = useState(500);
   const { cIce, cWater, Lf, Lv } = WATER;
   const q1 = m * cIce * 10, q2 = q1 + m * Lf, q3 = q2 + m * cWater * 100, q4 = q3 + m * Lv, qEnd = m * 3.2e6;
-  const Q = clamp(kJ * 1000, 0, qEnd);
+  const c = useConcept(10);
+  const clk = useClock();
+  const Q = c.engaged ? c.progress * qEnd : clamp(kJ * 1000, 0, qEnd);
   const X = (q: number) => -7 + (q / qEnd) * 14;
   const Y = (T: number) => -2.5 + ((T + 20) / 200) * 6;
   const pts: P3[] = [[X(0), Y(-10), 0], [X(q1), Y(0), 0], [X(q2), Y(0), 0], [X(q3), Y(100), 0], [X(q4), Y(100), 0], [X(qEnd), Y(100 + (qEnd - q4) / (m * 2000)), 0]];
   const now = heatWater(m, -10, Q);
+  const idx = { es: 0, melebur: 1, air: 2, mendidih: 3, uap: 4 }[now.phase];
+  const plateau = c.engaged && (idx === 1 || idx === 3);
+  const pls = 1 + 0.4 * Math.sin(clk * 8);
+  const amp = [0.03, 0.1, 0.14, 0.22, 0.5][idx], spread = [1, 1.1, 1.25, 1.5, 2][idx];
   const label: Record<string, string> = { es: "es", melebur: "melebur (es + air)", air: "air", mendidih: "mendidih (air + uap)", uap: "uap" };
   return (
     <VizShell
@@ -31,14 +38,21 @@ function Heating() {
           <Label position={[0, Y(-20) - 0.5, 0]}>kalor yang diberikan Q</Label>
           <Line points={pts} color={ACCENT} lineWidth={3.5} />
           <Line points={[[X(Q), Y(-20), 0], [X(Q), Y(now.T), 0]]} color={ORANGE} lineWidth={1.5} dashed dashSize={0.1} gapSize={0.08} />
-          <mesh position={[X(Q), Y(now.T), 0.05]}><sphereGeometry args={[0.2, 20, 20]} /><meshStandardMaterial color={ORANGE} /></mesh>
-          <Label position={[X(Q), Y(now.T) + 0.6, 0]}>{fmt(now.T, 1)} °C</Label>
+          <mesh position={[X(Q), Y(now.T), 0.05]} scale={plateau ? pls : 1}><sphereGeometry args={[0.2, 20, 20]} /><meshStandardMaterial color={ORANGE} /></mesh>
+          <Label position={[X(Q), Y(now.T) + 0.6, 0]}>{fmt(now.T, 1)} °C{plateau ? ": kalor dipakai mengubah wujud" : ""}</Label>
+          {Array.from({ length: 12 }, (_, i) => (
+            <mesh key={i} position={[-4.8 + ((i % 4) - 1.5) * 0.42 * spread + Math.sin(clk * 7 + i * 1.7) * amp, 2.6 + (Math.floor(i / 4) - 1) * 0.42 * spread + Math.cos(clk * 6 + i * 2.3) * amp, 0]}>
+              <sphereGeometry args={[0.12, 12, 12]} /><meshStandardMaterial color={mix("#385DD6", "#FB732A", (now.T + 10) / 130)} />
+            </mesh>
+          ))}
+          <Label position={[-4.8, 4.2, 0]}>gerak partikel</Label>
         </Stage>
       }
       controls={
         <>
-          <Slider label="Massa air (mulai es −10 °C)" value={m} min={0.5} max={2} step={0.5} onChange={setM} unit=" kg" />
-          <Slider label="Kalor Q" value={Math.min(kJ, qEnd / 1000)} min={0} max={qEnd / 1000} step={10} onChange={setKJ} unit=" kJ" />
+          <ConceptBar c={c} active={idx} steps={["Es naik ke 0 °C", "Melebur: suhu tetap", "Air naik ke 100 °C", "Mendidih: suhu tetap", "Uap makin panas"]} />
+          <Slider label="Massa air (mulai es −10 °C)" value={m} min={0.5} max={2} step={0.5} onChange={(n) => { c.stop(); setM(n); }} unit=" kg" />
+          <Slider label="Kalor Q" value={Q / 1000} min={0} max={qEnd / 1000} step={10} onChange={(n) => { c.stop(); setKJ(n); }} unit=" kJ" />
           <p className="text-xs text-muted">Bagian mendatar adalah perubahan wujud. Kalor jenis es 2100, air 4200, uap 2000 J/kg·K. L lebur 336 000 dan L uap 2.26 × 10⁶ J/kg.</p>
         </>
       }

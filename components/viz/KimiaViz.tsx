@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { CPK, hydrocarbon, moleculeById } from "@/lib/molecules";
+import { MoleculeModel } from "./MoleculeViz";
 import { ACCENT, Bar, Label, Pills, Readout, Slider, Stage, VizShell, fmt } from "./shared";
 
 const ORANGE = "#FB732A", GREEN = "#2E9E6B", GREY = "#C3C9DC";
@@ -8,6 +10,7 @@ type V = [number, number, number];
 const Ball = ({ p, r = 0.22, c = ACCENT }: { p: V; r?: number; c?: string }) => (
   <mesh position={p}><sphereGeometry args={[r, 20, 20]} /><meshStandardMaterial color={c} /></mesh>
 );
+const sup = (n: number) => String(n).split("").map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]).join("");
 const ring = (i: number, n: number, r: number): V => [r * Math.cos((i / n) * Math.PI * 2), r * Math.sin((i / n) * Math.PI * 2), 0];
 const scatter = (n: number): V[] => Array.from({ length: n }, (_, i) => [((i * 37) % 60) / 10 - 3, ((i * 53) % 34) / 10 - 1.7, ((i * 29) % 20) / 10 - 1]);
 const bars = (items: [string, number, string][]) => items.map(([name, h, color], i) => {
@@ -32,17 +35,31 @@ export default function KimiaViz({ topic }: { topic: number }) {
     </>, slide("Nomor atom (Z)", a, setA, 1, 20), [["Konfigurasi", shells.filter(Boolean).join(", ")]]);
   }
   if (topic === 1) {
-    const [name, kind, note, x] = ([["NaCl", "Ion", "Elektron pindah dari Na ke Cl", 1], ["H₂", "Kovalen", "Sepasang elektron dipakai bersama", 0], ["HCl", "Kovalen polar", "Pasangan elektron lebih dekat ke Cl", 0.4]] as const)[a];
-    return shell(<>
-      <Ball p={[-1.4, 0, 0]} r={0.9} c={GREY} /><Ball p={[1.4, 0, 0]} r={1.1} c={GREEN} />
-      <Ball p={[x, 0.25, 1.1]} r={0.15} /><Ball p={[x, -0.25, 1.1]} r={0.15} />
-    </>, pick(["NaCl", "H₂", "HCl"], a, setA), [["Senyawa", name], ["Ikatan", kind], ["Elektron", note]]);
+    const OPTIONS = ["nacl", "h2", "hcl", "o2", "n2", "co2", "bf3", "ch4", "nh3", "h2o", "c2h4", "c2h2"];
+    const names = ["NaCl", "H₂", "HCl", "O₂", "N₂", "CO₂", "BF₃", "CH₄", "NH₃", "H₂O", "C₂H₄", "C₂H₂"];
+    const id = OPTIONS[a] ?? "nacl";
+    const picker = pick(names, a, setA);
+    if (id === "nacl") {
+      return shell(<>
+        <Ball p={[-0.78, 0, 0]} r={0.52} c="#AB5CF2" /><Ball p={[0.78, 0, 0]} r={1} c={CPK.Cl} />
+        <Ball p={[1.45, 0.15, 0.95]} r={0.14} c={ORANGE} />
+        <Label position={[-0.78, -1.3, 0]}>Na⁺</Label><Label position={[0.78, -1.5, 0]}>Cl⁻</Label>
+      </>, picker, [["Senyawa", "NaCl"], ["Ikatan", "Ion (logam + nonlogam)"], ["Elektron", "Pindah dari Na ke Cl"], ["Jari-jari ion", "Na⁺ 0,95 Å, Cl⁻ 1,81 Å"]]);
+    }
+    const m = moleculeById(id);
+    const multi = Math.max(...m.bonds.map((b) => b.order));
+    const kind = id === "hcl" ? "Kovalen polar" : "Kovalen" + (multi > 1 ? (multi === 2 ? " rangkap dua" : " rangkap tiga") : " tunggal");
+    return shell(<MoleculeModel m={m} scale={m.atoms.length > 2 ? 1.25 : 1.6} />, picker,
+      [["Senyawa", `${m.formula} (${m.name})`], ["Ikatan", kind], ["Bentuk (VSEPR)", m.shape], ["Sudut ikat", m.angle ? `${m.angle.deg === 180 ? 180 : fmt(m.angle.deg, 1)}°` : "-"], ["PEB pada atom pusat", String(m.lonePairs)]]);
   }
   if (topic === 2) {
     const water = Math.min(a, b * 2);
-    return shell(bars([["H₂", a * 0.4, ACCENT], ["O₂", b * 0.4, ORANGE], ["H₂O", water * 0.4, GREEN]]),
-      <>{slide("mol H₂", a, setA, 0, 10)}{slide("mol O₂", b, setB, 0, 10)}</>,
-      [["H₂O terbentuk", `${fmt(water)} mol`], ["Pembatas", a === b * 2 ? "habis bersamaan" : a < b * 2 ? "H₂" : "O₂"]]);
+    const row = (id: string, n: number, y: number) => Array.from({ length: n }, (_, k) => <MoleculeModel key={`${id}${k}`} m={moleculeById(id)} scale={0.34} position={[(k - 4.5) * 1.2, y, 0]} />);
+    return shell(<>
+      {row("h2", a, 2.2)}{row("o2", b, 0)}{row("h2o", water, -2.2)}
+      <Label position={[-6.9, 2.2, 0]}>H₂</Label><Label position={[-6.9, 0, 0]}>O₂</Label><Label position={[-6.9, -2.2, 0]}>H₂O</Label>
+    </>, <>{slide("mol H₂", a, setA, 0, 10)}{slide("mol O₂", b, setB, 0, 10)}</>,
+      [["H₂O terbentuk", `${fmt(water)} mol`], ["Pembatas", a === b * 2 ? "habis bersamaan" : a < b * 2 ? "H₂" : "O₂"], ["Sisa", a < b * 2 ? `${fmt(b - a / 2)} mol O₂` : `${fmt(a - b * 2)} mol H₂`]]);
   }
   if (topic === 3) {
     const M = a / b;
@@ -50,7 +67,7 @@ export default function KimiaViz({ topic }: { topic: number }) {
       <>{slide("mol terlarut", a, setA, 1, 5)}{slide("volume (L)", b, setB, 1, 5)}</>, [["Molaritas", `${fmt(M)} M`]]);
   }
   if (topic === 4) return shell(bars([["[H⁺]", (14 - a) * 0.25, ORANGE], ["[OH⁻]", a * 0.25, ACCENT]]), slide("pH", a, setA, 0, 14),
-    [["[H⁺]", `10^−${a} M`], ["[OH⁻]", `10^−${14 - a} M`], ["Sifat", a < 7 ? "asam" : a > 7 ? "basa" : "netral"]]);
+    [["[H⁺]", `10⁻${sup(a)} M`], ["[OH⁻]", `10⁻${sup(14 - a)} M`], ["Sifat", a < 7 ? "asam" : a > 7 ? "basa" : "netral"]]);
   if (topic === 5) {
     const r = [0.04, 0.12, 0.3][a];
     return shell(<>
@@ -64,12 +81,8 @@ export default function KimiaViz({ topic }: { topic: number }) {
   if (topic === 7) return shell(bars([["Laju awal", 0.3, GREY], ["Laju sekarang", 0.3 * a ** b, ACCENT]]),
     <>{slide("[A] (kali semula)", a, setA, 1, 3)}{slide("orde", b, setB, 0, 2)}</>, [["Laju", `${fmt(a ** b)} × semula`]]);
 
-  const n = b === 0 ? a : Math.max(a, 2); // alkena dan alkuna butuh minimal 2 C
-  const H = 2 * n + 2 - 2 * b;
-  return shell(<>{Array.from({ length: n }, (_, i) => {
-    const x = (i - (n - 1) / 2) * 1.1;
-    return <group key={i}><Ball p={[x, 0, 0]} r={0.38} c="#333333" />
-      {i < n - 1 && Array.from({ length: i === 0 ? b + 1 : 1 }, (_, k) => <Bar key={k} x={x + 0.55} z={k * 0.2} width={0.6} depth={0.08} height={0.08} color={GREY} />)}</group>;
-  })}</>, <>{slide("Jumlah C", a, setA, 1, 6)}{pick(["Alkana", "Alkena", "Alkuna"], b, setB)}</>,
-    [["Rumus", `C${n > 1 ? n : ""}H${H}`], ["Catatan", "atom H tidak digambar"]]);
+  const m = hydrocarbon(a, (b + 1) as 1 | 2 | 3);
+  const n = m.atoms.filter((x) => x.el === "C").length;
+  return shell(<MoleculeModel m={m} scale={n > 4 ? 0.8 : 1} />, <>{slide("Jumlah C", a, setA, 1, 6)}{pick(["Alkana", "Alkena", "Alkuna"], b, setB)}</>,
+    [["Rumus", m.formula], ["Nama", m.name], ["Bentuk", m.shape], ["Warna", "C abu gelap, H putih"]]);
 }

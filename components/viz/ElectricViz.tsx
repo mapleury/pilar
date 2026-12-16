@@ -3,6 +3,8 @@
 import { Line } from "@react-three/drei";
 import { useState } from "react";
 import { coulomb, midpoint, twoResistors } from "@/lib/physicsMore";
+import { circuitPresets, electricStaticPresets } from "@/lib/experiments";
+import { ExperimentPanel } from "./lab";
 import { GREEN, ORANGE, RED, clamp, mix } from "./physicsKit";
 import { ACCENT, INK, Label, Pills, Readout, Slider, Stage, VizShell, fmt } from "./shared";
 
@@ -44,6 +46,7 @@ function Static() {
           <Slider label="Muatan q₂" value={q2} min={-10} max={10} step={1} onChange={setQ2} unit=" μC" />
           <Slider label="Jarak r" value={rc} min={10} max={60} step={5} onChange={setRc} unit=" cm" />
           <p className="text-xs text-muted">Merah = positif, biru = negatif. Panah oranye = gaya Coulomb, panah hijau = arah medan listrik di titik P. Panjang panah hanya perkiraan relatif.</p>
+          <ExperimentPanel presets={electricStaticPresets} onApply={(p) => { setQ1(p.q1); setQ2(p.q2); setRc(p.rc); }} />
         </>
       }
       readout={
@@ -92,6 +95,7 @@ function Circuit() {
           <Slider label="Hambatan R₁" value={R1} min={1} max={20} step={1} onChange={setR1} unit=" Ω" />
           <Slider label="Hambatan R₂" value={R2} min={1} max={20} step={1} onChange={setR2} unit=" Ω" />
           <p className="text-xs text-muted">Resistor yang lebih terang memiliki daya lebih besar.</p>
+          <ExperimentPanel presets={circuitPresets} onApply={(p) => { setMode(p.mode); setV(p.V); setR1(p.R1); setR2(p.R2); }} />
         </>
       }
       readout={

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import type { Flashcard } from "@/lib/learn";
+import { MathLines } from "./MathText";
 
 /** Flip cards for recall. Each card must be flipped once before moving on. */
 export function Flashcards({ cards, doneLabel, onDone }: { cards: Flashcard[]; doneLabel: string; onDone: () => void }) {
@@ -31,7 +32,7 @@ export function Flashcards({ cards, doneLabel, onDone }: { cards: Flashcard[]; d
           </div>
           <div className="absolute inset-0 overflow-auto rounded-3xl bg-accent p-6 text-white [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <p className="text-xs font-medium uppercase tracking-wider text-white/70">Jawaban</p>
-            <p className="mt-3 whitespace-pre-line text-lg font-semibold">{cards[i].answer}</p>
+            {cards[i].math ? <MathLines className="mt-3 rounded-2xl bg-white/15 p-3 [&_li]:text-white" lines={cards[i].answer.split("\n")} /> : <p className="mt-3 whitespace-pre-line text-lg font-semibold">{cards[i].answer}</p>}
             <p className="mt-3 text-sm leading-relaxed text-white/90"><span className="whitespace-pre-line">{cards[i].explanation}</span></p>
           </div>
         </motion.button>

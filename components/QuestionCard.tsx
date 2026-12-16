@@ -4,7 +4,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import type { Question } from "@/lib/data";
 import { levelLabel } from "@/lib/data";
-import { isComplete, isCorrect, statementLabels, typeLabel, typeOf, type Response } from "@/lib/question";
+import { saveAnswer } from "@/lib/answers";
+import { isComplete, isCorrect, questionId, statementLabels, typeLabel, typeOf, type Response } from "@/lib/question";
 
 const levelStyle = { Easy: "bg-soft text-ink", Medium: "bg-accent text-white", Hard: "bg-sun text-ink" } as const;
 const shuffle = (n: number) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -22,7 +23,7 @@ export function QuestionCard({ q, onResult, footer }: { q: Question; onResult?: 
   const picked = response as number[];
   const correct = answered && isCorrect(q, response);
 
-  const submit = (r: Response) => { if (answered || !isComplete(q, r)) return; setResponse(r); setAnswered(true); onResult?.(isCorrect(q, r), hint, r); };
+  const submit = (r: Response) => { if (answered || !isComplete(q, r)) return; setResponse(r); setAnswered(true); saveAnswer({ id: questionId(q), type, response: r, correct: isCorrect(q, r), hinted: hint, at: Date.now() }); onResult?.(isCorrect(q, r), hint, r); };
   const toggle = (i: number) => setResponse(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i]);
   const judge = (i: number, value: boolean) => setResponse((r) => { const next = [...r] as (boolean | null)[]; next[i] = value; return next; });
 

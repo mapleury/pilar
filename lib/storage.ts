@@ -8,6 +8,8 @@ export interface Saved {
   last?: { subject: SubjectId; topic: number };
 }
 
+import { ANSWERS_KEY } from "./answers";
+
 const KEY = "math-explorer:v1";
 
 export function loadProgress(): Saved | null {
@@ -24,5 +26,5 @@ export function saveProgress(s: Saved) {
 }
 
 export function clearProgress() {
-  try { window.localStorage.removeItem(KEY); } catch { /* ignore */ }
+  try { for (const k of [KEY, "pilar:path:v1", ANSWERS_KEY]) window.localStorage.removeItem(k); } catch { /* ignore */ }
 }

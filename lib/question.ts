@@ -13,6 +13,7 @@ export interface AnswerRecord {
   response: Response;
   correct: boolean;
   hinted: boolean;
+  at: number; // epoch milliseconds
 }
 
 export type QuestionType = "single" | "multi" | "statements";

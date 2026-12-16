@@ -3,6 +3,8 @@
 import { Line } from "@react-three/drei";
 import { useState } from "react";
 import { bernoulliDrop, buoyancy, continuity, floatFraction, hydrostatic } from "@/lib/physicsMore";
+import { fluidDynamicPresets, fluidStaticPresets } from "@/lib/experiments";
+import { ExperimentPanel } from "./lab";
 import { GREEN, ORANGE, RED, clamp, useClock } from "./physicsKit";
 import { ACCENT, INK, Label, Readout, Slider, Stage, VizShell, fmt } from "./shared";
 
@@ -47,6 +49,7 @@ function Static() {
           <Slider label="Massa jenis kubus" value={ro} min={200} max={3000} step={50} onChange={setRo} unit=" kg/m³" />
           <Slider label="Kedalaman titik ukur" value={h} min={0} max={5} step={0.1} onChange={setH} unit=" m" />
           <p className="text-xs text-muted">Kubus bervolume 0.02 m³. Panah merah = berat, panah hijau = gaya apung.</p>
+          <ExperimentPanel presets={fluidStaticPresets} onApply={(p) => { setRf(p.rf); setRo(p.ro); setH(p.h); }} />
         </>
       }
       readout={
@@ -105,6 +108,7 @@ function Dynamic() {
           <Slider label="Jari-jari pipa sempit" value={r2} min={1.5} max={5} step={0.5} onChange={setR2} unit=" cm" />
           <Slider label="Kecepatan di pipa lebar" value={v1} min={0.5} max={3} step={0.5} onChange={setV1} unit=" m/s" />
           <p className="text-xs text-muted">Tinggi kolom biru adalah tekanan relatif. Pipa sempit dibatasi tidak lebih lebar dari pipa lebar. Air dianggap ideal (ρ = 1000 kg/m³).</p>
+          <ExperimentPanel presets={fluidDynamicPresets} onApply={(p) => { setR1(p.r1); setR2(p.r2); setV1(p.v1); }} />
         </>
       }
       readout={

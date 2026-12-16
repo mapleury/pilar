@@ -7,13 +7,13 @@ export const KOMBINASI_TOPIC = 4;
 const topics: Topic[] = [
   {
     title: "Tabel Frekuensi",
-    summary: "Mengelompokkan data ke dalam kelas dan menyajikannya sebagai histogram.",
+    summary: "Mengelompokkan data ke dalam kelas dan menyajikannya sebagai histogram, diagram lingkaran, atau diagram garis.",
     explain: [
       "Tabel frekuensi mengelompokkan data ke dalam kelas interval dan mencatat banyak data (frekuensi) pada tiap kelas. Histogram menggambar frekuensi itu sebagai batang yang bersisian.",
       "Kelas dengan frekuensi terbesar disebut kelas modus. Lebar kelas yang berbeda membuat bentuk histogram berubah, walaupun datanya sama.",
     ],
-    formulas: ["Frekuensi: banyak data pada tiap kelas", "Total frekuensi = banyak data (n)", "Panjang kelas = batas atas − batas bawah + 1 (data bulat)", "Frekuensi relatif = f / n"],
-    instructions: "Ganti lebar kelas, lalu bandingkan tinggi batangnya. Total frekuensi selalu sama dengan banyak data.",
+    formulas: ["Frekuensi: banyak data pada tiap kelas", "Total frekuensi = banyak data (n)", "Panjang kelas = batas atas − batas bawah + 1 (data bulat)", "Frekuensi relatif = f / n", "Sudut juring = f / n × 360°"],
+    instructions: "Ganti jenis diagram dan lebar kelas, lalu bandingkan tampilannya. Total frekuensi selalu sama dengan banyak data.",
     example: { problem: "Dari 20 nilai, kelas 80–89 memuat 5 nilai. Berapa frekuensi relatifnya?", steps: ["Frekuensi relatif = f / n = 5 / 20.", "5 / 20 = 0,25 atau 25%."] },
   },
   {
@@ -30,6 +30,9 @@ const topics: Topic[] = [
 ];
 
 const questions: Question[] = [
+  { topic: TABEL_FREKUENSI_TOPIC, level: "Medium", prompt: "Pada diagram lingkaran, 10 dari 40 siswa memilih basket. Berapa sudut juringnya?", options: ["25°", "45°", "90°", "100°"], answer: 2,
+    hint: "Sudut juring = f / n × 360°.",
+    why: ["25 adalah persentasenya, bukan sudut.", "45° setara dengan 5 siswa.", "Benar: 10/40 × 360° = 90°.", "100° tidak sesuai perbandingan 10/40."] },
   { type: "statements", topic: TABEL_FREKUENSI_TOPIC, level: "Medium", prompt: "Dari 40 data, kelas 60–69 berfrekuensi 8. Tentukan benar atau salah.",
     hint: "Frekuensi relatif = f ÷ n.",
     statements: [

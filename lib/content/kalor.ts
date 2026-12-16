@@ -30,11 +30,11 @@ const topics: Topic[] = [
       "Pemanasan global adalah naiknya suhu rata-rata Bumi akibat meningkatnya konsentrasi gas rumah kaca, terutama dari pembakaran bahan bakar fosil, penggundulan hutan, serta peternakan dan pertanian (metana). Dampaknya: mencairnya es kutub, naiknya permukaan laut, perubahan pola cuaca, dan gelombang panas.",
       "Cara mengatasinya: mengurangi emisi (energi terbarukan, efisiensi energi, transportasi umum), menjaga dan menanam hutan, serta beradaptasi dengan perubahan iklim. Pada model satu lapisan atmosfer yang sangat sederhana, makin besar bagian inframerah yang diserap atmosfer (ε), makin tinggi suhu permukaan.",
     ],
-    formulas: ["Suhu tanpa atmosfer ≈ 255 K (−18 °C)", "Model sederhana: T_permukaan = 255 K × (2 / (2 − ε))^¼", "Gas rumah kaca: H₂O, CO₂, CH₄, N₂O", "Matahari: cahaya tampak (diteruskan).  Bumi: inframerah (diserap)"],
+    formulas: ["Suhu tanpa atmosfer ≈ 255 K (−18 °C)", "Model sederhana: T_permukaan = 255 K × ⁴√(2 / (2 − ε))", "Gas rumah kaca: H₂O, CO₂, CH₄, N₂O", "Matahari: cahaya tampak (diteruskan).  Bumi: inframerah (diserap)"],
     instructions: "Geser penyerapan inframerah ε. Panah kuning masuk dari Matahari, panah merah keluar dari Bumi, dan panah merah muda yang kembali ke bawah adalah inframerah yang dipancarkan ulang atmosfer. Ini hanya model sangat sederhana untuk melihat arah pengaruhnya.",
     example: {
       problem: "Dengan model sederhana, hitung suhu permukaan Bumi untuk ε = 0.78 dan untuk ε = 0.82.",
-      steps: ["ε = 0.78: T = 255 · (2 / 1.22)^¼ ≈ 255 · 1.1315 ≈ 288.5 K (sekitar 15 °C).", "ε = 0.82: T = 255 · (2 / 1.18)^¼ ≈ 255 · 1.1410 ≈ 291.0 K (sekitar 18 °C).", "Kenaikan ε sebesar 0.04 menaikkan suhu sekitar 2.4 K."],
+      steps: ["ε = 0.78: T = 255 · ⁴√(2 / 1.22) ≈ 255 · 1.1315 ≈ 288.5 K (sekitar 15 °C).", "ε = 0.82: T = 255 · ⁴√(2 / 1.18) ≈ 255 · 1.1410 ≈ 291.0 K (sekitar 18 °C).", "Kenaikan ε sebesar 0.04 menaikkan suhu sekitar 2.4 K."],
     },
   },
   {

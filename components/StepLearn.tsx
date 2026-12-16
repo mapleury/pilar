@@ -3,13 +3,15 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import type { Subject } from "@/lib/data";
-import { buildSteps, percent, type Card } from "@/lib/learn";
+import { buildSteps, percent, topicFlashcards, type Card } from "@/lib/learn";
 import { loadPath, pathKey, savePath, type PathStore } from "@/lib/pathStore";
 import { Checkpoint } from "./Checkpoint";
+import { Flashcards } from "./Flashcards";
+import { MathLines } from "./MathText";
 import { SubjectViz } from "./viz";
 
 const cta = "btn-primary tour-ring relative rounded-full px-6 py-2.5 text-sm font-medium disabled:opacity-40 disabled:shadow-none disabled:[animation:none] disabled:before:hidden";
-const chipStyle: Record<Card["type"], string> = { concept: "bg-accent text-white", formula: "bg-accent text-white", try: "bg-sun text-ink", example: "bg-sun text-ink" };
+const chipStyle: Record<Card["type"], string> = { concept: "bg-accent text-white", intuition: "bg-accent text-white", formula: "bg-accent text-white", try: "bg-sun text-ink", example: "bg-sun text-ink", trap: "bg-[#E5484D] text-white" };
 
 function ExampleSteps({ steps, shown, onShow }: { steps: string[]; shown: number; onShow: () => void }) {
   return (
@@ -33,8 +35,8 @@ function CardView({ card, subject, topic, onNext }: { card: Card; subject: Subje
     <div className="glass rounded-3xl p-5 sm:p-8">
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${chipStyle[card.type]}`}>{card.label}</span>
       <h2 className="mt-4 text-2xl font-semibold tracking-tight">{card.title}</h2>
-      {card.paragraph && <p className="mt-3 text-base leading-relaxed text-muted">{card.paragraph}</p>}
-      {card.items && <ul className="mt-4 space-y-2 rounded-2xl bg-soft p-4">{card.items.map((f) => <li key={f} className="font-mono text-[13px]">{f}</li>)}</ul>}
+      {card.paragraph && <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-muted">{card.paragraph}</p>}
+      {card.items && <MathLines className="mt-4 rounded-2xl bg-soft p-4" lines={card.items} />}
       {card.type === "try" && <div className="mt-5"><SubjectViz subject={subject.id} topic={topic} /></div>}
       {card.example && (
         <div>
@@ -68,6 +70,7 @@ function Completion({ hasNext, onNext, onRestart, onBack }: { hasNext: boolean; 
 export function StepLearn({ subject, topic, onTopic, onBack }: { subject: Subject; topic: number; onTopic: (i: number) => void; onBack: () => void }) {
   const steps = useMemo(() => buildSteps(subject.topics[topic]), [subject, topic]);
   const topicQuestions = useMemo(() => subject.questions.filter((q) => q.topic === topic), [subject, topic]);
+  const flashcards = useMemo(() => topicFlashcards(subject.topics[topic], topicQuestions), [subject, topic, topicQuestions]);
   const key = pathKey(subject.id, topic);
   const [store, setStore] = useState<PathStore>({});
   const [index, setIndex] = useState(0);
@@ -123,6 +126,7 @@ export function StepLearn({ subject, topic, onTopic, onBack }: { subject: Subjec
           <motion.div key={`${key}-${index}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
             {!step && <Completion hasNext={hasNextTopic} onNext={() => onTopic(topic + 1)} onRestart={() => setIndex(0)} onBack={onBack} />}
             {step?.kind === "card" && <CardView card={step.card} subject={subject} topic={topic} onNext={advance} />}
+            {step?.kind === "flash" && <div className="glass rounded-3xl p-5 sm:p-8"><Flashcards cards={flashcards} doneLabel="Lanjut ke titik cek akhir" onDone={advance} /></div>}
             {step?.kind === "check" && <Checkpoint topicQuestions={topicQuestions} subjectQuestions={subject.questions} size={step.size} final={step.final} alreadyPassed={index < done} onPass={advance} />}
           </motion.div>
         </AnimatePresence>

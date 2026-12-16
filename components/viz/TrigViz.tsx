@@ -3,12 +3,21 @@
 import { Line } from "@react-three/drei";
 import { useMemo, useState } from "react";
 import { Shape } from "three";
+import { ConceptBar, useConcept } from "./lab";
+import { useClock } from "./physicsKit";
 import { ACCENT, Axes2D, DragHandle, INK, Label, Readout, Slider, SmallButton, Stage, VizShell, circlePoints, fmt } from "./shared";
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
 function UnitCircleTopic() {
-  const [deg, setDeg] = useState(40);
+  const [deg0, setDeg0] = useState(40);
+  const c0 = useConcept(10);
+  const clk = useClock();
+  const deg = c0.engaged ? Math.round(c0.progress * 360) : deg0;
+  const setDeg = (d: number) => { c0.stop(); setDeg0(d); };
+  const qd = Math.min(3, Math.floor(deg / 90));
+  const sinUp = c0.engaged && (qd === 0 || qd === 2), cosUp = c0.engaged && (qd === 1 || qd === 3); // |sin| or |cos| is growing
+  const pls = 1 + 0.35 * Math.sin(clk * 8);
   const R = 2.5;
   const t = rad(deg);
   const c = Math.cos(t), s = Math.sin(t);
@@ -24,15 +33,18 @@ function UnitCircleTopic() {
           <Line points={circlePoints(R, 0, Math.PI * 2, 96)} color={INK} lineWidth={1.5} />
           <mesh position={[0, 0, -0.01]}><circleGeometry args={[R, 64, 0, t]} /><meshStandardMaterial color={ACCENT} transparent opacity={0.22} /></mesh>
           <Line points={[[0, 0, 0], [R * c, R * s, 0]]} color={INK} lineWidth={2.5} />
-          <Line points={[[0, 0, 0.02], [R * c, 0, 0.02]]} color="#FB732A" lineWidth={4} />
-          <Line points={[[R * c, 0, 0.02], [R * c, R * s, 0.02]]} color="#D9534F" lineWidth={4} />
+          <Line points={[[0, 0, 0.02], [R * c, 0, 0.02]]} color="#FB732A" lineWidth={cosUp ? 8 : 4} />
+          <Line points={[[R * c, 0, 0.02], [R * c, R * s, 0.02]]} color="#D9534F" lineWidth={sinUp ? 8 : 4} />
+          <Line points={[[R * c, R * s, 0.02], [0, R * s, 0.02]]} color="#D9534F" lineWidth={1.2} dashed dashSize={0.1} gapSize={0.08} />
+          <mesh position={[0, R * s, 0.05]} scale={sinUp ? pls : 1}><sphereGeometry args={[0.14, 16, 16]} /><meshStandardMaterial color="#D9534F" /></mesh>
+          <mesh position={[R * c, 0, 0.05]} scale={cosUp ? pls : 1}><sphereGeometry args={[0.14, 16, 16]} /><meshStandardMaterial color="#FB732A" /></mesh>
           {showTan && <Line points={[[R, 0, 0.02], [R, R * tan, 0.02]]} color="#2E9E6B" lineWidth={4} />}
           <DragHandle position={[R * c, R * s, 0.1]} onMove={drag} />
-          <Label position={[R * c / 2, -0.55, 0]}><span style={{ color: "#FB732A" }}>cos {fmt(c)}</span></Label>
-          <Label position={[R * c + (c >= 0 ? 0.9 : -0.9), R * s / 2, 0]}><span style={{ color: "#D9534F" }}>sin {fmt(s)}</span></Label>
+          <Label position={[R * c / 2, -0.55, 0]}><span style={{ color: "#FB732A", fontWeight: cosUp ? 800 : 400 }}>{cosUp ? "▲ " : ""}cos {fmt(c)}</span></Label>
+          <Label position={[R * c + (c >= 0 ? 0.9 : -0.9), R * s / 2, 0]}><span style={{ color: "#D9534F", fontWeight: sinUp ? 800 : 400 }}>{sinUp ? "▲ " : ""}sin {fmt(s)}</span></Label>
         </Stage>
       }
-      controls={<><Slider label="Sudut θ" value={deg} min={0} max={360} step={1} onChange={setDeg} unit="°" /><div className="flex flex-wrap gap-1.5">{[0, 30, 45, 60, 90, 180, 270].map((d) => <SmallButton key={d} onClick={() => setDeg(d)}>{d}°</SmallButton>)}</div><p className="text-xs text-muted">Tips: seret titik biru mengelilingi lingkaran. Oranye = kosinus, merah = sinus, hijau = tangen.</p></>}
+      controls={<><ConceptBar c={c0} active={qd} steps={["I: sin naik 0 → 1", "II: cos menjadi negatif", "III: sin menjadi negatif", "IV: cos kembali positif"]} /><Slider label="Sudut θ" value={deg} min={0} max={360} step={1} onChange={setDeg} unit="°" /><div className="flex flex-wrap gap-1.5">{[0, 30, 45, 60, 90, 180, 270].map((d) => <SmallButton key={d} onClick={() => setDeg(d)}>{d}°</SmallButton>)}</div><p className="text-xs text-muted">Tips: seret titik biru mengelilingi lingkaran. Oranye = kosinus, merah = sinus, hijau = tangen.</p></>}
       readout={<Readout rows={[["Sudut", `${deg}° = ${fmt(t)} rad`], ["Kuadran", quad], ["cos θ", fmt(c, 3)], ["sin θ", fmt(s, 3)], ["tan θ", Number.isFinite(tan) ? fmt(tan, 3) : "tak terdefinisi"], ["sin² + cos²", fmt(s * s + c * c, 3)]]} />}
     />
   );

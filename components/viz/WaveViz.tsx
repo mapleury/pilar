@@ -4,6 +4,7 @@ import { Line } from "@react-three/drei";
 import { useState } from "react";
 import { criticalAngle, decibel, imageDistance, intensity, lensPower, snell } from "@/lib/physicsMore";
 import { GREEN, ORANGE, P3, RED, YELLOW, clamp, useClock } from "./physicsKit";
+import { ConceptBar, useConcept } from "./lab";
 import { ACCENT, INK, Label, Pills, Readout, Slider, Stage, VizShell, fmt } from "./shared";
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -15,7 +16,12 @@ function Sound() {
   const [f, setF] = useState(340);
   const [P, setP] = useState(0.1);
   const [r, setR] = useState(10);
-  const t = useClock();
+  const clk = useClock();
+  const c = useConcept(9);
+  const t = c.engaged ? c.progress * 9 : clk;
+  const step = Math.min(2, Math.floor(c.progress * 3));
+  const on = (i: number) => c.engaged && step === i;
+  const pls = 1 + 0.35 * Math.sin(clk * 8);
   const lv = lam * 4, fv = f / 400;          // drawn wavelength (units) and slowed-down frequency (Hz)
   const k = (2 * Math.PI) / lv, w = 2 * Math.PI * fv;
   const I = intensity(P, r), TI = decibel(I);
@@ -27,15 +33,19 @@ function Sound() {
           {Array.from({ length: N }, (_, i) => {
             const x0 = -8 + (16 * i) / (N - 1);
             const u = 0.22 * Math.sin(k * x0 - w * t);
-            return <mesh key={i} position={[x0 + u, (((i * 7919) % 101) / 101 - 0.5) * 2.6, 0]}><sphereGeometry args={[0.09, 8, 8]} /><meshStandardMaterial color={ACCENT} /></mesh>;
+            const hi = on(1) && i === 35;
+            return <mesh key={i} scale={hi ? 2.4 * pls : 1} position={[x0 + u, (((i * 7919) % 101) / 101 - 0.5) * 2.6, 0]}><sphereGeometry args={[0.09, 8, 8]} /><meshStandardMaterial color={hi ? ORANGE : ACCENT} /></mesh>;
           })}
-          <Line points={[[-8, -1.2, 0], [-8 + lv, -1.2, 0]]} color={ORANGE} lineWidth={3} />
-          <Label position={[-8 + lv / 2, -1.7, 0]}>λ = {fmt(lam, 2)} m</Label>
-          <Label position={[0, 2, 0]}>Rapatan dan regangan merambat ke kanan (diperlambat)</Label>
+          <Line points={[[-8, -1.2, 0], [-8 + lv, -1.2, 0]]} color={ORANGE} lineWidth={on(0) ? 3 + 4 * pls : 3} />
+          <Label position={[-8 + lv / 2, -1.7, 0]}>{on(0) ? "▶ " : ""}λ = {fmt(lam, 2)} m</Label>
+          {on(1) && <Label position={[-8 + (16 * 35) / 69, 1.9, 0]}>f = {fmt(f, 0)} Hz: bergetar bolak-balik</Label>}
+          {on(2) && <><Line points={[[-8 + ((w / k) * t) % 16, -2.2, 0], [-8 + ((w / k) * t) % 16, 2.2, 0]]} color={GREEN} lineWidth={5} /><Label position={[-8 + ((w / k) * t) % 16, 2.7, 0]}>v = λ·f = {fmt(lam * f, 0)} m/s</Label></>}
+          <Label position={[0, 3.3, 0]}>Rapatan dan regangan merambat ke kanan (diperlambat)</Label>
         </Stage>
       }
       controls={
         <>
+          <ConceptBar c={c} steps={["λ: jarak antar rapatan", "f: getaran satu partikel", "v = λ·f: pola merambat"]} />
           <Slider label="Panjang gelombang λ" value={lam} min={0.2} max={2} step={0.1} onChange={setLam} unit=" m" />
           <Slider label="Frekuensi f" value={f} min={100} max={1000} step={10} onChange={setF} unit=" Hz" />
           <Slider label="Daya sumber P" value={P} min={0.01} max={1} step={0.01} onChange={setP} unit=" W" />
