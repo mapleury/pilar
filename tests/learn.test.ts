@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { subjects } from "../lib/data";
+import { answerText } from "../lib/question";
 import { buildSteps, isPassed, passMark, percent, pickQuestions, toFlashcards } from "../lib/learn";
 
 const seeded = () => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
@@ -55,6 +56,6 @@ test("flashcards show the right answer and drop the 'Benar:' prefix", () => {
   const q = subjects[0].questions[0];
   const [card] = toFlashcards([q]);
   assert.equal(card.front, q.prompt);
-  assert.equal(card.answer, q.options[q.answer]);
+  assert.equal(card.answer, answerText(q));
   assert.ok(!card.explanation.includes("Benar:"));
 });

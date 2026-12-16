@@ -14,7 +14,7 @@ const cta = "btn-primary tour-ring relative rounded-full px-6 py-2.5 text-sm fon
 export function Checkpoint({ topicQuestions, subjectQuestions, size, final, alreadyPassed, onPass }: {
   topicQuestions: Question[]; subjectQuestions: Question[]; size: number; final: boolean; alreadyPassed: boolean; onPass: () => void;
 }) {
-  const draw = () => pickQuestions(topicQuestions, subjectQuestions, size);
+  const draw = () => pickQuestions(topicQuestions, subjectQuestions, Math.min(size, Math.max(topicQuestions.length, 3))) // stay on topic when it has only 3;
   const [questions, setQuestions] = useState(draw);
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(0);

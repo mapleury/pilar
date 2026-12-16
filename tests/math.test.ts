@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { binomialPmf, logBase, mean, median, quadraticRoots, solveSystem } from "../lib/math";
 import { subjects } from "../lib/data";
+import { questionErrors } from "../lib/question";
 
 const close = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
 
@@ -44,12 +45,8 @@ test("content integrity", () => {
     for (const t of s.topics) assert.ok(t.explain.length && t.formulas.length && t.example.steps.length, `${s.id}/${t.title}`);
     for (const t of s.topics.keys()) assert.ok(s.questions.some((q) => q.topic === t), `${s.id} topic ${t} has no question`);
     for (const q of s.questions) {
-      assert.equal(q.options.length, 4, q.prompt);
-      assert.equal(q.why.length, 4, q.prompt);
-      assert.ok(q.answer >= 0 && q.answer < 4, q.prompt);
+      assert.deepEqual(questionErrors(q), [], q.prompt);
       assert.ok(q.topic >= 0 && q.topic < s.topics.length, q.prompt);
-      assert.equal(new Set(q.options).size, 4, `duplicate options: ${q.prompt}`);
-      assert.ok(q.why[q.answer].startsWith("Benar"), `answer explanation: ${q.prompt}`);
     }
   }
 });

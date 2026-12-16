@@ -30,6 +30,13 @@ const topics: Topic[] = [
 ];
 
 const questions: Question[] = [
+  { type: "statements", topic: TABEL_FREKUENSI_TOPIC, level: "Medium", prompt: "Dari 40 data, kelas 60–69 berfrekuensi 8. Tentukan benar atau salah.",
+    hint: "Frekuensi relatif = f ÷ n.",
+    statements: [
+      { text: "Frekuensi relatif kelas itu 20%.", correct: true, why: "8 ÷ 40 = 0,2 = 20%." },
+      { text: "Ada 32 data di luar kelas itu.", correct: true, why: "40 − 8 = 32." },
+      { text: "Rata-rata seluruh data pasti berada di kelas itu.", correct: false, why: "Satu frekuensi kelas tidak menentukan letak rata-rata." },
+    ] },
   { topic: TABEL_FREKUENSI_TOPIC, level: "Easy", prompt: "Pada tabel frekuensi, jumlah semua frekuensi sama dengan …", options: ["banyak kelas", "banyak data", "nilai tertinggi", "rata-rata data"], answer: 1,
     hint: "Setiap data masuk ke tepat satu kelas.",
     why: ["Banyak kelas hanya jumlah barisnya.", "Benar: setiap data masuk tepat satu kelas, sehingga jumlah frekuensi = n.", "Nilai tertinggi tidak terkait dengan jumlah frekuensi.", "Rata-rata dihitung dari nilai, bukan dari jumlah frekuensi."] },

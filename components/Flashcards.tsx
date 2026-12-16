@@ -31,8 +31,8 @@ export function Flashcards({ cards, doneLabel, onDone }: { cards: Flashcard[]; d
           </div>
           <div className="absolute inset-0 overflow-auto rounded-3xl bg-accent p-6 text-white [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <p className="text-xs font-medium uppercase tracking-wider text-white/70">Jawaban</p>
-            <p className="mt-3 text-2xl font-semibold">{cards[i].answer}</p>
-            <p className="mt-3 text-sm leading-relaxed text-white/90">{cards[i].explanation}</p>
+            <p className="mt-3 whitespace-pre-line text-lg font-semibold">{cards[i].answer}</p>
+            <p className="mt-3 text-sm leading-relaxed text-white/90"><span className="whitespace-pre-line">{cards[i].explanation}</span></p>
           </div>
         </motion.button>
       </div>

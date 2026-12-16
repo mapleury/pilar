@@ -44,4 +44,9 @@ export const subjectUi: Record<SubjectId, SubjectUi> = {
     icon: <><circle cx="12" cy="12" r="1.6" /><ellipse cx="12" cy="12" rx="9" ry="3.8" /><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" /></>,
     Viz: dynamic(() => import("./viz/PhysicsViz"), { ssr: false, loading: Loading }),
   },
+  chemistry: {
+    label: "Kimia",
+    icon: <><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L14 9V3M7.5 15h9" /></>,
+    Viz: dynamic(() => import("./viz/KimiaViz"), { ssr: false, loading: Loading }),
+  },
 };

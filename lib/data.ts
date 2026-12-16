@@ -3,19 +3,38 @@ import { bilangan } from "./content/bilangan";
 import { dataPeluang } from "./content/dataPeluang";
 import { geometriDatar } from "./content/geometriDatar";
 import { fisika } from "./content/fisika";
+import { kimia } from "./content/kimia";
 import { pertidaksamaan } from "./content/pertidaksamaan";
-export type SubjectId = "geometry" | "algebra" | "trigonometry" | "statistics" | "physics";
+export type SubjectId = "geometry" | "algebra" | "trigonometry" | "statistics" | "physics" | "chemistry";
 export type Level = "Easy" | "Medium" | "Hard";
 
-export interface Question {
+interface QuestionBase {
   topic: number; // index of the related topic
   level: Level;
   prompt: string;
-  options: string[]; // always four
-  answer: number;
   hint: string;
+}
+/** One correct option. `type` may be left out. */
+export interface SingleQuestion extends QuestionBase {
+  type?: "single";
+  options: string[];
+  answer: number;
   why: string[]; // one explanation per option (correct and incorrect)
 }
+/** Two or more correct options. */
+export interface MultiQuestion extends QuestionBase {
+  type: "multi";
+  options: string[];
+  answers: number[];
+  why: string[];
+}
+/** A verdict per statement, e.g. Benar / Salah. */
+export interface StatementQuestion extends QuestionBase {
+  type: "statements";
+  labels?: [string, string]; // [label for true, label for false]; default Benar / Salah
+  statements: { text: string; correct: boolean; why: string }[];
+}
+export type Question = SingleQuestion | MultiQuestion | StatementQuestion;
 export interface Topic {
   title: string;
   summary: string;
@@ -427,6 +446,13 @@ export const subjects: Subject[] = [
     blurb: "Dari gerak, gaya, fluida, gelombang, kalor sampai listrik, dengan model 3D yang bisa kamu atur sendiri.",
     topics: [...fisika.topics],
     questions: [...fisika.questions],
+  },
+  {
+    id: "chemistry",
+    title: "Kimia",
+    blurb: "Dari atom, ikatan, dan mol sampai asam-basa, energi, laju reaksi, dan senyawa karbon.",
+    topics: kimia.topics,
+    questions: kimia.questions,
   },
 ];
 

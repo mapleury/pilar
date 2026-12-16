@@ -16,13 +16,13 @@ test("kisi-kisi ids are unique and every element has scope items", () => {
   assert.ok(kisi.every((e) => e.scope.length > 0));
 });
 
-test("coverage: Matematika and Fisika are complete, Kimia is not started", () => {
+test("coverage: Matematika and Fisika are complete, Kimia are complete", () => {
   const c = Object.fromEntries(coverageByCourse().map((x) => [x.course, x]));
   assert.equal(c.Matematika.percent, 100);
   assert.deepEqual(c.Matematika.missing, []);
   assert.equal(c.Fisika.percent, 100);
   assert.deepEqual(c.Fisika.missing, []);
-  assert.equal(c.Kimia.taught, 0);
+  assert.equal(c.Kimia.percent, 100);
   assert.equal(c.Matematika.taught + c.Matematika.missing.length, c.Matematika.total);
 });
 

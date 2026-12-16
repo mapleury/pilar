@@ -1,4 +1,5 @@
 import type { Question, Topic } from "./data";
+import { answerText, explanationText } from "./question";
 
 /** A lesson card. `try` opens the 3D model; `example` reveals worked steps one by one. */
 export interface Card {
@@ -47,6 +48,6 @@ export function pickQuestions(topicPool: Question[], subjectPool: Question[], si
   return [...first, ...rest].slice(0, size);
 }
 
-/** Recall cards from missed questions. The explanation of the right option, without its "Benar:" prefix. */
+/** Recall cards from missed questions: the right answer and why. */
 export const toFlashcards = (qs: Question[]): Flashcard[] =>
-  qs.map((q) => ({ front: q.prompt, answer: q.options[q.answer], explanation: q.why[q.answer].replace(/^Benar:\s*/, "") }));
+  qs.map((q) => ({ front: q.prompt, answer: answerText(q), explanation: explanationText(q) }));

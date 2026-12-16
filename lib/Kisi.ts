@@ -1,8 +1,10 @@
 /**
  * TKA SMA/SMK 2026 outline (kisi-kisi) versus what Pilar teaches.
- * Mathematics scope follows the Pusmendik outline as reported by Medcom (23 Sep 2026) and the Kemendikdasmen help center.
- * Fisika follows the official page and Perka BSKAP 045/H/AN/2025 (quoted via search snippets; the site blocks automated fetching).
- * Kimia belum dibuat dan belum diverifikasi. Check every course against the official PDF before release.
+ * Official source: Perkaban 45/2025 (kerangka asesmen TKA SMA/MA dan SMK/MAK). Its element list:
+ * Matematika wajib: Bilangan, Aljabar, Geometri dan Pengukuran, Trigonometri, Data dan Peluang.
+ * Fisika: Kinematika, Dinamika, Fluida, Gelombang, Kalor dan Termodinamika, Kelistrikan.
+ * Kimia: Kimia Dasar, Organik, Analitik, Fisik.
+ * The item lists under each element have not been checked line by line against that document.
  */
 import type { SubjectId } from "./data";
 
@@ -16,7 +18,7 @@ export interface ScopeItem {
 export interface KisiElement { id: string; course: "Matematika" | "Fisika" | "Kimia"; name: string; scope: ScopeItem[] }
 
 const ref = (subject: SubjectId, topic: number): TopicRef => ({ subject, topic });
-const todo = (item: string): ScopeItem => ({ item, topics: [] });
+export const todo = (item: string): ScopeItem => ({ item, topics: [] });
 
 export const kisi: KisiElement[] = [
   { id: "mat-bilangan", course: "Matematika", name: "Bilangan", scope: [
@@ -74,10 +76,23 @@ export const kisi: KisiElement[] = [
     { item: "Kelistrikan", topics: [ref("physics", 15), ref("physics", 16)] },
   ] },
 
-  { id: "kim-dasar", course: "Kimia", name: "Kimia Dasar", scope: [todo("Struktur atom"), todo("Ikatan kimia"), todo("Stoikiometri")] },
-  { id: "kim-analitik", course: "Kimia", name: "Kimia Analitik", scope: [todo("Larutan"), todo("Asam-basa dan pH"), todo("Koloid")] },
-  { id: "kim-fisik", course: "Kimia", name: "Kimia Fisik", scope: [todo("Energetika"), todo("Dinamika reaksi")] },
-  { id: "kim-organik", course: "Kimia", name: "Kimia Organik", scope: [todo("Kimia organik")] },
+  { id: "kim-dasar", course: "Kimia", name: "Kimia Dasar", scope: [
+    { item: "Struktur atom", topics: [ref("chemistry", 0)] },
+    { item: "Ikatan kimia", topics: [ref("chemistry", 1)] },
+    { item: "Stoikiometri", topics: [ref("chemistry", 2)] },
+  ] },
+  { id: "kim-analitik", course: "Kimia", name: "Kimia Analitik", scope: [
+    { item: "Larutan", topics: [ref("chemistry", 3)] },
+    { item: "Asam-basa dan pH", topics: [ref("chemistry", 4)] },
+    { item: "Koloid", topics: [ref("chemistry", 5)] },
+  ] },
+  { id: "kim-fisik", course: "Kimia", name: "Kimia Fisik", scope: [
+    { item: "Energetika", topics: [ref("chemistry", 6)] },
+    { item: "Dinamika reaksi", topics: [ref("chemistry", 7)] },
+  ] },
+  { id: "kim-organik", course: "Kimia", name: "Kimia Organik", scope: [
+    { item: "Kimia organik", topics: [ref("chemistry", 8)] },
+  ] },
 ];
 
 export interface Coverage { course: KisiElement["course"]; taught: number; total: number; percent: number; missing: string[] }

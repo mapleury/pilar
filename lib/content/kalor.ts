@@ -70,6 +70,9 @@ const topics: Topic[] = [
 ];
 
 const questions: Question[] = [
+  { type: "multi", topic: KALOR, level: "Medium", prompt: "Manakah yang termasuk perpindahan kalor secara konveksi?", options: ["Air mendidih berputar naik turun di dalam panci", "Angin laut bertiup ke darat pada siang hari", "Ujung sendok logam ikut panas di dalam sup", "Panas Matahari sampai ke Bumi"], answers: [0, 1],
+    hint: "Pada konveksi, zatnya sendiri ikut berpindah.",
+    why: ["Benar: air panas naik dan air dingin turun sambil membawa kalor.", "Benar: udara hangat di darat naik dan digantikan udara dari laut.", "Ini konduksi: kalor merambat tanpa perpindahan zat.", "Ini radiasi: tidak memerlukan medium."] },
   // ---- Kalor dan perpindahannya ----
   { topic: KALOR, level: "Easy", prompt: "Kalor yang diperlukan untuk memanaskan 2 kg air dari 20 °C menjadi 70 °C (c = 4200 J/kg·K) adalah …", options: ["420 000 J", "8 400 J", "294 000 J", "42 000 J"], answer: 0,
     hint: "Q = m · c · ΔT.",
