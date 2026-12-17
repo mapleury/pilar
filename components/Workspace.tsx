@@ -45,14 +45,14 @@ export function Workspace({ subject, topic, onTopic, onBack, onQuiz }: { subject
       <button onClick={onBack} className="text-sm text-muted hover:text-ink">← Semua materi</button>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight">{subject.title}</h1>
       <div className="mt-6 grid gap-6 lg:grid-cols-[210px_minmax(0,1fr)_320px]">
-        <nav aria-label="Topik" className="no-scrollbar flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+        <nav data-tour="lesson-nav" aria-label="Topik" className="no-scrollbar flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
           {subject.topics.map((x, i) => (
             <button key={x.title} onClick={() => onTopic(i)} className={`shrink-0 rounded-2xl border px-4 py-3 text-left text-sm transition ${i === topic ? "border-accent bg-white font-medium" : "border-transparent bg-white/50 text-muted hover:text-ink"}`}>
               <span className="text-xs text-accent">0{i + 1}</span><br />{x.title}
             </button>
           ))}
         </nav>
-        <section aria-label="Model 3D"><SubjectViz subject={subject.id} topic={topic} /></section>
+        <section data-tour="model" aria-label="Model 3D"><SubjectViz subject={subject.id} topic={topic} /></section>
         <aside className="space-y-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">{t.title}</h2>
@@ -74,7 +74,7 @@ export function Workspace({ subject, topic, onTopic, onBack, onQuiz }: { subject
             <button className={`${btn} flex-1`} disabled={topic === 0} onClick={() => onTopic(topic - 1)}>← Sebelumnya</button>
             <button className={`${btn} flex-1`} disabled={topic === subject.topics.length - 1} onClick={() => onTopic(topic + 1)}>Berikutnya →</button>
           </div>
-          <button onClick={onQuiz} className="btn-primary rounded-full px-5 py-2.5 text-sm font-medium">Mulai Kuis</button>
+          <button data-tour="quiz" onClick={onQuiz} className="btn-primary rounded-full px-5 py-2.5 text-sm font-medium">Mulai Kuis</button>
         </div>
       </div>
     </div>

@@ -4,18 +4,19 @@ export interface TourStep { target?: string; title: string; text: string }
 
 export const tourSteps: Record<TourId, TourStep[]> = {
   home: [
-    { target: "subjects", title: "1. Pilih materi", text: "Geser kartu dan pilih materi yang ingin kamu pelajari." },
-    { target: "topics", title: "2. Pilih topik", text: "Setiap topik punya model 3D sendiri. Klik satu untuk melihat pratinjaunya." },
-    { target: "start", title: "3. Mulai belajar", text: "Pilih Belajar Bertahap untuk materi kecil-kecil yang diselingi titik cek." },
+    { target: "tka", title: "Hitung mundur TKA", text: "Sisa hari menuju TKA. Atur tanggalnya di Pengaturan." },
+    { target: "subjects", title: "Pilih pelajaran", text: "Matematika, Fisika, atau Kimia. Arahkan kursor untuk melihat rincian progres." },
+    { target: "practice", title: "Latihan", text: "Kerjakan kuis dan pilih tingkat kesulitannya di setiap kuis." },
+    { target: "nav", title: "Menu", text: "Semua halaman Pilar ada di sini." },
   ],
   learn: [
-    { title: "Baca per bagian", text: "Materi dibagi menjadi bagian pendek. Pakai pilihan topik di atas untuk berpindah." },
-    { title: "Putar modelnya", text: "Seret model 3D untuk memutar, lalu geser slider dan lihat angkanya berubah." },
-    { title: "Uji dirimu", text: "Setelah membaca, kerjakan kuis untuk melihat bagian mana yang masih perlu diulang." },
+    { target: "lesson-nav", title: "Pindah topik", text: "Pilih topik yang ingin dibaca." },
+    { target: "model", title: "Putar modelnya", text: "Seret model 3D untuk memutar, lalu geser slider." },
+    { target: "quiz", title: "Uji dirimu", text: "Kerjakan kuis untuk melihat bagian yang perlu diulang." },
   ],
 };
 
-const KEY = "pilar:tour:v1";
+const KEY = "pilar:tour:v2";
 
 export function parseSeen(raw: string | null): TourId[] {
   try {

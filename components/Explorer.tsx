@@ -1,24 +1,22 @@
 "use client";
 
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { subjectById, subjects, type SubjectId } from "@/lib/data";
-import { Carousel } from "./Carousel";
-import { Header } from "./Header";
 import { Quiz } from "./Quiz";
 import { StepLearn } from "./StepLearn";
-import { StepTitle } from "./StepTitle";
 import { Tour } from "./Tour";
-import { SubjectViz } from "./viz";
 import { Workspace } from "./Workspace";
 import { firstTopics } from "@/lib/topicState";
 import { clearProgress, loadProgress, saveProgress } from "@/lib/storage";
 
-type View = "home" | "learn" | "path" | "quiz";
-const TOTAL = subjects.reduce((n, s) => n + s.topics.length, 0) + subjects.length;
+import { Shell } from "./Shell";
+import { Home, Lab, Other, SubjectPage } from "./Pages";
+import { defaultSettings, groups, loadSettings, saveSettings, type GroupId, type Settings } from "@/lib/groups";
 
 export function Explorer() {
-  const [view, setView] = useState<View>("home");
+  const [route, setRoute] = useState("home");
+  const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [id, setId] = useState<SubjectId>("geometry");
   const [topics, setTopics] = useState<Record<SubjectId, number>>(firstTopics);
   const [visited, setVisited] = useState<Set<string>>(new Set());
@@ -38,6 +36,7 @@ export function Explorer() {
       if (saved.last && valid(saved.last.subject, saved.last.topic)) setLast(saved.last);
       if (subjects.some((x) => x.id === saved.id)) setId(saved.id);
     }
+    setSettings(loadSettings());
     setHydrated(true);
   }, []);
 
@@ -45,88 +44,63 @@ export function Explorer() {
     if (hydrated) saveProgress({ id, topics, visited: [...visited], best, last });
   }, [hydrated, id, topics, visited, best, last]);
 
+  useEffect(() => { if (hydrated) saveSettings(settings); }, [hydrated, settings]);
+
+  // Each page is a URL hash, so the browser back button works.
+  useEffect(() => {
+    const read = () => { setRoute(window.location.hash.slice(1) || "home"); window.scrollTo({ top: 0 }); };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  const go = (r: string) => { window.location.hash = r; };
+
+  const [page, a, b, c] = route.split("/");
+  const study = page === "learn" || page === "path" || page === "quiz";
+  const sid = subjects.find((s) => s.id === (page === "lab" ? b : a))?.id;
+  const rawTopic = page === "lab" ? c : b;
+  const topic = sid ? (rawTopic !== undefined && subjectById(sid).topics[Number(rawTopic)] ? Number(rawTopic) : topics[sid]) : 0;
+  const group: GroupId = groups.find((g) => g.id === a)?.id ?? "math";
+
+  // Opening a lesson or a lab counts as visiting that topic.
+  useEffect(() => {
+    if (!hydrated || !sid || !["learn", "path", "lab"].includes(page)) return;
+    setId(sid);
+    setTopics((p) => ({ ...p, [sid]: topic }));
+    setVisited((p) => new Set(p).add(`${sid}-${topic}`));
+    setLast({ subject: sid, topic });
+  }, [hydrated, page, sid, topic]);
+
   const reset = () => {
     if (!window.confirm("Hapus semua progres dan skor kuis yang tersimpan?")) return;
     clearProgress();
     setTopics(firstTopics());
-    setVisited(new Set()); setBest({}); setLast(undefined); setId("geometry"); setView("home");
+    setVisited(new Set()); setBest({}); setLast(undefined); setId("geometry"); go("home");
   };
 
-  const subject = subjectById(id);
-  const topic = topics[id];
-  const idx = subjects.findIndex((s) => s.id === id);
-
-  const progress = Math.round(((visited.size + Object.keys(best).length) / TOTAL) * 100);
-  const bestText = Object.fromEntries(Object.entries(best).map(([k, v]) => [k, `${v.score}/${v.total}`])) as Partial<Record<SubjectId, string>>;
-  const quizSummary = Object.keys(best).length ? Object.entries(best).map(([k, v]) => `${subjectById(k as SubjectId).title} ${v.score}/${v.total}`).join(" · ") : "Belum ada kuis yang dikerjakan";
-
-  const mark = (sid: SubjectId, t: number) => { setVisited((p) => new Set(p).add(`${sid}-${t}`)); setLast({ subject: sid, topic: t }); };
-  const go = (v: View, sid: SubjectId = id) => { setView(v); if (v === "learn" || v === "path") mark(sid, topics[sid]); window.scrollTo({ top: 0 }); };
-  const pick = (sid: SubjectId) => { setId(sid); if (view !== "home") go(view === "quiz" ? "learn" : view, sid); };
-  const setTopic = (t: number) => { setTopics((p) => ({ ...p, [id]: t })); mark(id, t); };
+  const stats = { visited, best };
+  const subject = sid && study ? subjectById(sid) : undefined;
+  const back = () => go(`subject/${groups.find((g) => g.subjects.includes(subject!.id))!.id}`);
+  const setTopic = (t: number) => go(`${page}/${sid}/${t}`);
+  const navRoute = page === "subject" ? route : page === "lab" ? "lab/math" : subject ? `subject/${groups.find((g) => g.subjects.includes(subject.id))!.id}` : page;
 
   return (
-    <MotionConfig reducedMotion="user">
-      <Header active={id} showActive={view !== "home"} progress={progress} quizSummary={quizSummary} onSelect={pick} onHome={() => go("home")} />
-      <AnimatePresence mode="wait">
-        <motion.main key={view === "home" ? "home" : `${view}-${id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
-          {view === "home" && (
-            <div className="space-y-16">
-              <div className="max-w-2xl">
-                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Jelajah STEM</h1>
-                <p className="mt-3 text-lg leading-relaxed text-muted">Lihat konsepnya sebelum menghitung. Putar dan ubah model 3D, pelajari contoh soal, lalu uji pemahamanmu.</p>
-              </div>
-              {last && (
-                <button onClick={() => { setId(last.subject); setTopics((p) => ({ ...p, [last.subject]: last.topic })); setView("learn"); window.scrollTo({ top: 0 }); }} className="flex w-full items-center justify-between glass rounded-3xl p-4 text-left transition hover:border-accent sm:max-w-xl">
-                  <span>
-                    <span className="block text-xs font-medium uppercase tracking-wider text-muted">Lanjutkan belajarmu</span>
-                    <span className="mt-1 block text-sm font-medium">{subjectById(last.subject).title} · {subjectById(last.subject).topics[last.topic].title}</span>
-                  </span>
-                  <span className="text-accent" aria-hidden>→</span>
-                </button>
-              )}
-              <div data-tour="subjects" className="space-y-5">
-                <StepTitle n={1} title="Pilih materi" />
-                <Carousel active={id} scores={bestText} onSelect={setId} />
-              </div>
-              <div className="space-y-5">
-              <StepTitle n={2} title="Pilih topik" hint="Setiap topik punya model 3D sendiri." />
-              <section className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)]" aria-label={`Ringkasan ${subject.title}`}>
-                <div>
-                  <h3 className="text-2xl font-semibold tracking-tight">{subject.title}</h3>
-                  <div data-tour="topics" className="mt-4 space-y-3">
-                    {subject.topics.map((t, i) => (
-                      <motion.button key={`${id}-${t.title}`} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }} onClick={() => setTopics((p) => ({ ...p, [id]: i }))} className={`glass w-full rounded-2xl p-4 text-left transition ${i === topic ? "!border-accent !bg-white" : "hover:border-accent"}`}>
-                        <span className="text-sm font-medium">{t.title}</span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t.summary}</span>
-                      </motion.button>
-                    ))}
-                  </div>
-                  <div data-tour="start" className="mt-8 flex flex-wrap gap-3">
-                    <button onClick={() => go("path")} className="btn-primary rounded-full px-6 py-3 text-sm font-medium">Belajar Bertahap</button>
-                    <button onClick={() => go("learn")} className="glass rounded-full px-6 py-3 text-sm font-medium transition hover:border-accent hover:text-accent">Lihat Semua Materi</button>
-                    <button onClick={() => go("quiz")} className="glass rounded-full px-6 py-3 text-sm font-medium transition hover:border-accent hover:text-accent">Mulai Kuis</button>
-                  </div>
-                </div>
-                <SubjectViz subject={id} topic={topic} />
-              </section>
-              </div>
-            </div>
-          )}
-          {view === "path" && <StepLearn key={`${id}-${topic}`} subject={subject} topic={topic} onTopic={setTopic} onBack={() => go("home")} />}
-          {view === "learn" && <Workspace subject={subject} topic={topic} onTopic={setTopic} onBack={() => go("home")} onQuiz={() => go("quiz")} />}
-          {view === "quiz" && (
-            <Quiz
-              subject={subject}
-              onBack={() => go("learn")}
-              onNext={() => pick(subjects[(idx + 1) % subjects.length].id)}
-              onFinish={(score, total) => setBest((p) => (!p[id] || score / total >= p[id]!.score / p[id]!.total ? { ...p, [id]: { score, total } } : p))}
-            />
-          )}
+    <MotionConfig reducedMotion={settings.calm ? "always" : "user"}>
+      <Shell route={navRoute} go={go}>
+        <motion.main key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+          {page === "home" ? <Home stats={stats} settings={settings} go={go} last={last} />
+            : page === "subject" ? <SubjectPage group={group} go={go} />
+            : page === "lab" ? <Lab group={group} subject={sid} topic={topic} go={go} />
+            : subject && page === "path" ? <StepLearn key={`${sid}-${topic}`} subject={subject} topic={topic} onTopic={setTopic} onBack={back} />
+            : subject && page === "learn" ? <Workspace subject={subject} topic={topic} onTopic={setTopic} onBack={back} onQuiz={() => go(`quiz/${sid}`)} />
+            : subject ? (
+              <Quiz key={subject.id} subject={subject} onBack={() => go(`learn/${subject.id}`)}
+                onNext={() => go(`quiz/${subjects[(subjects.findIndex((s) => s.id === subject.id) + 1) % subjects.length].id}`)}
+                onFinish={(score, total) => setBest((p) => (!p[subject.id] || score / total >= p[subject.id]!.score / p[subject.id]!.total ? { ...p, [subject.id]: { score, total } } : p))} />
+            ) : <Other page={page} stats={stats} go={go} settings={settings} setSettings={setSettings} reset={reset} />}
         </motion.main>
-      </AnimatePresence>
-      {hydrated && (view === "home" || view === "learn") && <Tour key={view} id={view} />}
-      <footer className="flex items-center justify-center gap-4 border-t border-line px-4 py-6 text-xs text-muted"><span>Pilar · prototipe interaktif</span>{(visited.size > 0 || Object.keys(best).length > 0) && <button onClick={reset} className="underline-offset-2 hover:text-ink hover:underline">Hapus progres</button>}</footer>
+      </Shell>
+      {hydrated && (page === "home" || page === "learn") && <Tour key={page} id={page} />}
     </MotionConfig>
   );
 }
