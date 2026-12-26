@@ -6,10 +6,10 @@ html { scroll-behavior: smooth; }
 body { min-height: 100vh; color: #111; background: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 
 @layer components {
-  .glass { @apply border border-line bg-white transition duration-300; }
-  button.glass:hover, .card:hover { @apply -translate-y-0.5 border-gray-300 shadow-lg shadow-black/5; }
-  .card { @apply min-w-0 rounded-3xl border border-line bg-white p-5 transition duration-300; }
-  .btn-primary { @apply bg-accent text-white transition hover:brightness-110; }
+  .glass { @apply border border-slate-200/90 bg-white/95 shadow-sm transition duration-200; }
+  button.glass:hover, .card:hover { @apply -translate-y-0.5 border-slate-300 shadow-md shadow-slate-900/5; }
+  .card { @apply min-w-0 rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm shadow-slate-900/[0.03] transition duration-200; }
+  .btn-primary { @apply bg-[#3B5BDB] text-white transition hover:bg-[#2F4AC2]; }
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }

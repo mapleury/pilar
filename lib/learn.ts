@@ -1,4 +1,4 @@
-import type { Question, Topic } from "../data";
+import type { Question, Topic } from "./data";
 import { answerText, explanationText } from "./question";
 
 /** A lesson card. `try` opens the 3D model; `example` reveals worked steps one by one. */

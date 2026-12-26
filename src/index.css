@@ -1,0 +1,41 @@
+:root {
+  --pilar-bg: #F6F8FC;
+  --pilar-primary: #3B5BDB;
+  --pilar-accent: #F97316;
+  --pilar-text-dark: #0F172A;
+  --pilar-text-muted: #64748B;
+}
+
+.pilar-surface {
+  background-color: var(--pilar-bg);
+  color: var(--pilar-text-dark);
+}
+
+.pilar-glass {
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #E2E8F0;
+  border-radius: 1.5rem;
+}
+
+.pilar-grid-bg {
+  background-image: radial-gradient(rgba(59, 91, 219, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+html[data-font-scale="large"] {
+  font-size: 18px;
+}
+
+html[data-high-contrast="true"] {
+  filter: contrast(1.12);
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

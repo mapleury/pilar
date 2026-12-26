@@ -1,2 +1,5 @@
-import { Explorer } from "@/components/Explorer";
-export default function Page() { return <Explorer />; }
+import { LandingPage } from "@/src/features/landing/LandingPage";
+
+export default function Page() {
+  return <LandingPage />;
+}

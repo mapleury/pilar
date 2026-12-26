@@ -86,20 +86,22 @@ export function Explorer() {
 
   return (
     <MotionConfig reducedMotion={settings.calm ? "always" : "user"}>
-      <Shell route={navRoute} go={go}>
-        <motion.main key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-          {page === "home" ? <Home stats={stats} settings={settings} go={go} last={last} />
-            : page === "subject" ? <SubjectPage group={group} go={go} />
-            : page === "lab" ? <Lab group={group} subject={sid} topic={topic} go={go} />
-            : subject && page === "path" ? <StepLearn key={`${sid}-${topic}`} subject={subject} topic={topic} onTopic={setTopic} onBack={back} />
-            : subject && page === "learn" ? <Workspace subject={subject} topic={topic} onTopic={setTopic} onBack={back} onQuiz={() => go(`quiz/${sid}`)} />
-            : subject ? (
-              <Quiz key={subject.id} subject={subject} onBack={() => go(`learn/${subject.id}`)}
-                onNext={() => go(`quiz/${subjects[(subjects.findIndex((s) => s.id === subject.id) + 1) % subjects.length].id}`)}
-                onFinish={(score, total) => setBest((p) => (!p[subject.id] || score / total >= p[subject.id]!.score / p[subject.id]!.total ? { ...p, [subject.id]: { score, total } } : p))} />
-            ) : <Other page={page} stats={stats} go={go} settings={settings} setSettings={setSettings} reset={reset} />}
-        </motion.main>
-      </Shell>
+      <div className="min-h-screen bg-[#F6F8FC]">
+        <Shell route={navRoute} go={go}>
+          <motion.main key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
+            {page === "home" ? <Home stats={stats} settings={settings} go={go} last={last} />
+              : page === "subject" ? <SubjectPage group={group} go={go} />
+              : page === "lab" ? <Lab group={group} subject={sid} topic={topic} go={go} />
+              : subject && page === "path" ? <StepLearn key={`${sid}-${topic}`} subject={subject} topic={topic} onTopic={setTopic} onBack={back} />
+              : subject && page === "learn" ? <Workspace subject={subject} topic={topic} onTopic={setTopic} onBack={back} onQuiz={() => go(`quiz/${sid}`)} />
+              : subject ? (
+                <Quiz key={subject.id} subject={subject} onBack={() => go(`learn/${subject.id}`)}
+                  onNext={() => go(`quiz/${subjects[(subjects.findIndex((s) => s.id === subject.id) + 1) % subjects.length].id}`)}
+                  onFinish={(score, total) => setBest((p) => (!p[subject.id] || score / total >= p[subject.id]!.score / p[subject.id]!.total ? { ...p, [subject.id]: { score, total } } : p))} />
+              ) : <Other page={page} stats={stats} go={go} settings={settings} setSettings={setSettings} reset={reset} />}
+          </motion.main>
+        </Shell>
+      </div>
       {hydrated && (page === "home" || page === "learn") && <Tour key={page} id={page} />}
     </MotionConfig>
   );

@@ -1,7 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { subjectById } from "@/lib/data";
 import { daysUntil, groups, type GroupId, type Settings } from "@/lib/groups";
+import { useAuth } from "@/src/features/auth/context/AuthContext";
+import {
+  formatTargetDateId,
+  getDaysUntilTka,
+  profileService,
+} from "@/src/services/profileService";
 import { SubjectViz } from "./viz";
 import { Subjects, widgets, type Stats } from "./Dashboard";
 import type { SubjectId } from "@/lib/data";
@@ -11,23 +19,84 @@ const pill = "rounded-full border border-line px-3 py-1.5 text-xs transition hov
 const Title = ({ children }: { children: React.ReactNode }) => <h1 className="mb-5 text-3xl font-semibold tracking-tight">{children}</h1>;
 
 export function Home({ stats, settings, go, last }: { stats: Stats; settings: Settings; go: Go; last?: { subject: SubjectId; topic: number } }) {
+  const router = useRouter();
+  const { user } = useAuth();
+  const [tkaDate, setTkaDate] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    profileService.getSettings(user.id).then((saved) => {
+      if (active) setTkaDate(saved.tkaTargetDate);
+    });
+    return () => { active = false; };
+  }, [user]);
+
   const w = widgets(go);
-  const days = daysUntil(settings.tka);
+  const resolvedDate = tkaDate || settings.tka;
+  const days = resolvedDate ? getDaysUntilTka(resolvedDate) : daysUntil(settings.tka);
+  const formattedTarget = formatTargetDateId(resolvedDate);
+  const displayName = user?.fullName || settings.name || "Pelajar";
+  const profileBadge = user?.profile
+    ? `Kelas ${user.profile.grade} • ${user.profile.school}`
+    : null;
+
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-3">
-        <section className="card md:col-span-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Halo, {settings.name || "Pelajar"}</h1>
-          {last ? (
-            <>
-              <p className="mt-2 text-sm text-muted">Lanjutkan: {subjectById(last.subject).topics[last.topic].title}</p>
-              <button onClick={() => go(`learn/${last.subject}/${last.topic}`)} className="btn-primary mt-3 rounded-full px-5 py-2 text-sm">Lanjutkan belajar</button>
-            </>
-          ) : <p className="mt-2 text-sm text-muted">Pilih pelajaran di bawah untuk mulai.</p>}
+    <div className="space-y-5">
+      <div className="grid items-stretch gap-4 md:grid-cols-3">
+        <section className="card flex flex-col justify-between md:col-span-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Halo, {displayName}
+              </h1>
+              {profileBadge && (
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
+                  {profileBadge}
+                </span>
+              )}
+            </div>
+            <p className="mt-2 text-sm text-slate-500">
+              {last
+                ? `Lanjutkan materi terakhir: ${subjectById(last.subject).topics[last.topic].title}`
+                : "Pilih mata pelajaran di bawah untuk mulai eksplorasi 3D dan latihan."}
+            </p>
+          </div>
+          {last && (
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => go(`learn/${last.subject}/${last.topic}`)}
+                className="btn-primary rounded-full px-5 py-2 text-sm font-semibold"
+              >
+                Lanjutkan belajar
+              </button>
+            </div>
+          )}
         </section>
-        <button data-tour="tka" onClick={() => go("settings")} className="card text-left">
-          <span className="block text-5xl font-semibold text-sun">{days ?? "?"}</span>
-          <span className="text-sm text-muted">{days === null ? "Atur tanggal TKA di Pengaturan" : "hari menuju TKA"}</span>
+
+        <button
+          type="button"
+          data-tour="tka"
+          onClick={() => router.push("/pengaturan")}
+          className="card group flex flex-col justify-between text-left hover:border-[#F97316]/40"
+        >
+          <div>
+            <span className="block text-4xl font-extrabold tracking-tight text-[#F97316]">
+              {days === null ? "?" : `H-${days}`}
+            </span>
+            <span className="mt-1 block text-sm font-medium text-slate-700">
+              {days === null ? "Tanggal TKA belum diatur" : "menuju TKA"}
+            </span>
+            {formattedTarget && (
+              <span className="mt-0.5 block text-xs text-slate-500">
+                Target: {formattedTarget}
+              </span>
+            )}
+          </div>
+          <span className="mt-4 inline-block text-xs font-semibold text-[#3B5BDB] group-hover:underline">
+            Ubah di Pengaturan →
+          </span>
         </button>
       </div>
       <Subjects stats={stats} go={go} />
