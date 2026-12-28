@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "../../../components/ui/BrandLogo";
 import { GlassCard } from "../../../components/ui/GlassCard";
+import { PageTransition } from "../../../components/ui/MotionPrimitives";
 
 interface AuthCenteredLayoutProps {
   maxWidthClass?: string;
@@ -22,9 +23,11 @@ export function AuthCenteredLayout({
           <BrandLogo />
         </Link>
       </div>
-      <GlassCard className={`w-full p-7 sm:p-9 ${maxWidthClass}`}>
-        {children}
-      </GlassCard>
+      <PageTransition className={`w-full ${maxWidthClass}`}>
+        <GlassCard className="w-full p-7 sm:p-9">
+          {children}
+        </GlassCard>
+      </PageTransition>
     </main>
   );
 }

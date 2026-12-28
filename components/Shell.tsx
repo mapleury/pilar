@@ -37,7 +37,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { id: "subject/physics", label: "Fisika" },
       { id: "subject/chemistry", label: "Kimia" },
       { id: "lab/math", label: "Lab 3D" },
-      { id: "library", label: "Rumus & video", soon: true },
+      { id: "library", label: "Rumus & video" },
     ],
   },
   {
@@ -57,7 +57,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Lainnya",
     items: [
-      { id: "community", label: "Komunitas", soon: true },
+      { id: "community", label: "Komunitas" },
       { id: "admin", label: "Admin", soon: true },
       { id: "settings", label: "Pengaturan" },
     ],
@@ -96,6 +96,9 @@ export function Shell({
 
   const isActive = (id: string) => {
     if (pathname === "/pengaturan") return id === "settings";
+    if (pathname === "/rumus-video") return id === "library";
+    if (pathname === "/komunitas") return id === "community";
+    if (pathname === "/riwayat") return id === "stats";
     return pathname === "/dasbor" && route === id;
   };
 
@@ -103,6 +106,22 @@ export function Shell({
     setOpen(false);
     if (id === "settings") {
       router.push("/pengaturan");
+      return;
+    }
+    if (id === "library") {
+      router.push("/rumus-video");
+      return;
+    }
+    if (id === "community") {
+      router.push("/komunitas");
+      return;
+    }
+    if (id === "stats") {
+      router.push("/riwayat");
+      return;
+    }
+    if (pathname !== "/dasbor") {
+      router.push(id === "home" ? "/dasbor" : `/dasbor#${id}`);
       return;
     }
     go(id);
@@ -173,7 +192,7 @@ export function Shell({
         data-tour="nav"
         className="fixed bottom-4 left-4 top-4 z-30 hidden w-60 overflow-y-auto rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-sm shadow-slate-900/[0.04] lg:block"
       >
-        <button type="button" onClick={() => go("home")} className="mb-4 px-2">
+        <button type="button" onClick={() => handleNav("home")} className="mb-4 px-2">
           <BrandLogo size="sm" />
         </button>
         {menu}
@@ -183,7 +202,7 @@ export function Shell({
         className="sticky top-3 z-30 mx-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-sm lg:hidden"
       >
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => go("home")}>
+          <button type="button" onClick={() => handleNav("home")}>
             <BrandLogo size="sm" />
           </button>
           <button

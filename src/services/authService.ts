@@ -16,6 +16,7 @@ const DEMO_USER: UserAccount = {
   fullName: "Pelajar Pilar",
   email: "pelajar@pilar.id",
   password: "pilar1234",
+  role: "student",
   onboardingCompleted: true,
   profile: {
     school: "SMA Negeri 1 Nusantara",
@@ -25,6 +26,18 @@ const DEMO_USER: UserAccount = {
   },
   createdAt: "2026-01-01T00:00:00.000Z",
 };
+
+const DEMO_ADMIN: UserAccount = {
+  id: "usr-admin-pilar",
+  fullName: "Admin Pilar",
+  email: "admin@pilar.id",
+  password: "admin1234",
+  role: "admin",
+  onboardingCompleted: true,
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+
+const SEED_USERS: UserAccount[] = [DEMO_USER, DEMO_ADMIN];
 
 function delay(ms = 320): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -40,18 +53,32 @@ function toSafeUser(account: UserAccount): SafeUser {
   return safe;
 }
 
+function normalizeUsers(users: UserAccount[]): UserAccount[] {
+  const withRoles = users.map((u) => ({
+    ...u,
+    role: u.role ?? "student",
+  }));
+  const hasAdmin = withRoles.some(
+    (u) => u.email.toLowerCase() === DEMO_ADMIN.email
+  );
+  return hasAdmin ? withRoles : [...withRoles, DEMO_ADMIN];
+}
+
 function readUsers(): UserAccount[] {
-  if (!isBrowser()) return [DEMO_USER];
+  if (!isBrowser()) return SEED_USERS;
   const raw = window.localStorage.getItem(USERS_KEY);
   if (!raw) {
-    window.localStorage.setItem(USERS_KEY, JSON.stringify([DEMO_USER]));
-    return [DEMO_USER];
+    window.localStorage.setItem(USERS_KEY, JSON.stringify(SEED_USERS));
+    return SEED_USERS;
   }
   try {
     const parsed = JSON.parse(raw) as UserAccount[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [DEMO_USER];
+    if (!Array.isArray(parsed) || parsed.length === 0) return SEED_USERS;
+    const normalized = normalizeUsers(parsed);
+    if (normalized.length !== parsed.length) writeUsers(normalized);
+    return normalized;
   } catch {
-    return [DEMO_USER];
+    return SEED_USERS;
   }
 }
 
@@ -60,20 +87,34 @@ function writeUsers(users: UserAccount[]): void {
   window.localStorage.setItem(USERS_KEY, JSON.stringify(users));
 }
 
-function saveSession(userId: string): void {
+function getActiveSessionId(): string | null {
+  if (!isBrowser()) return null;
+  return (
+    window.localStorage.getItem(SESSION_KEY) ??
+    window.sessionStorage.getItem(SESSION_KEY)
+  );
+}
+
+function saveSession(userId: string, rememberMe = true): void {
   if (!isBrowser()) return;
-  window.localStorage.setItem(SESSION_KEY, userId);
+  if (rememberMe) {
+    window.localStorage.setItem(SESSION_KEY, userId);
+    window.sessionStorage.removeItem(SESSION_KEY);
+    return;
+  }
+  window.sessionStorage.setItem(SESSION_KEY, userId);
+  window.localStorage.removeItem(SESSION_KEY);
 }
 
 function clearSession(): void {
   if (!isBrowser()) return;
   window.localStorage.removeItem(SESSION_KEY);
+  window.sessionStorage.removeItem(SESSION_KEY);
 }
 
 export const authService = {
   async getCurrentUser(): Promise<AuthResult<SafeUser | null>> {
-    if (!isBrowser()) return { success: true, data: null };
-    const sessionId = window.localStorage.getItem(SESSION_KEY);
+    const sessionId = getActiveSessionId();
     if (!sessionId) return { success: true, data: null };
     const found = readUsers().find((u) => u.id === sessionId) ?? null;
     return { success: true, data: found ? toSafeUser(found) : null };
@@ -95,6 +136,7 @@ export const authService = {
       fullName: payload.fullName.trim(),
       email: normalizedEmail,
       password: payload.password,
+      role: "student",
       onboardingCompleted: false,
       createdAt: new Date().toISOString(),
     };
@@ -118,7 +160,7 @@ export const authService = {
         error: "Email atau kata sandi salah. Akun demo: pelajar@pilar.id / pilar1234.",
       };
     }
-    saveSession(account.id);
+    saveSession(account.id, payload.rememberMe);
     return { success: true, data: toSafeUser(account) };
   },
 
@@ -143,10 +185,7 @@ export const authService = {
 
   async saveOnboarding(profile: OnboardingProfile): Promise<AuthResult> {
     await delay();
-    if (!isBrowser()) {
-      return { success: false, error: "Sesi tidak tersedia." };
-    }
-    const sessionId = window.localStorage.getItem(SESSION_KEY);
+    const sessionId = getActiveSessionId();
     if (!sessionId) {
       return { success: false, error: "Silakan masuk terlebih dahulu." };
     }
@@ -170,10 +209,7 @@ export const authService = {
     partial: UpdateUserProfilePayload
   ): Promise<AuthResult> {
     await delay();
-    if (!isBrowser()) {
-      return { success: false, error: "Sesi tidak tersedia." };
-    }
-    const sessionId = window.localStorage.getItem(SESSION_KEY);
+    const sessionId = getActiveSessionId();
     if (!sessionId) {
       return { success: false, error: "Silakan masuk terlebih dahulu." };
     }

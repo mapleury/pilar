@@ -29,7 +29,14 @@ html[data-font-scale="large"] {
 }
 
 html[data-high-contrast="true"] {
-  filter: contrast(1.12);
+  --pilar-bg: #FFFFFF;
+  --pilar-text-dark: #020617;
+  --pilar-text-muted: #334155;
+}
+
+html[data-high-contrast="true"] .pilar-glass,
+html[data-high-contrast="true"] .card {
+  border-color: #64748B;
 }
 
 html[data-reduced-motion="true"] *,

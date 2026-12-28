@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import {
   createContext,
   useCallback,
@@ -10,6 +11,7 @@ import {
 import type { ReactNode } from "react";
 import { authService } from "../../../services/authService";
 import {
+  DEFAULT_PROFILE_SETTINGS,
   applyAccessibilityToDocument,
   profileService,
 } from "../../../services/profileService";
@@ -43,19 +45,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     authService.getCurrentUser().then((result) => {
       if (!active) return;
-      const currentUser = result.data ?? null;
-      setUser(currentUser);
+      setUser(result.data ?? null);
       setIsLoading(false);
-      if (currentUser) {
-        profileService
-          .getSettings(currentUser.id)
-          .then((s) => applyAccessibilityToDocument(s.accessibility));
-      }
     });
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      applyAccessibilityToDocument(DEFAULT_PROFILE_SETTINGS.accessibility);
+      return;
+    }
+    let active = true;
+    profileService.getSettings(user.id).then((saved) => {
+      if (active) applyAccessibilityToDocument(saved.accessibility);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const login = useCallback(async (payload: LoginPayload) => {
     const result = await authService.login(payload);
@@ -94,20 +104,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading,
-        login,
-        register,
-        requestPasswordReset,
-        saveOnboarding,
-        updateUserProfile,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <AuthContext.Provider
+        value={{
+          user,
+          isLoading,
+          login,
+          register,
+          requestPasswordReset,
+          saveOnboarding,
+          updateUserProfile,
+          logout,
+        }}
+      >
+        {children}
+      </AuthContext.Provider>
+    </MotionConfig>
   );
 }
 

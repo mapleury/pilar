@@ -1,4 +1,5 @@
 import type { SubjectId } from "./data";
+import { ANSWERS_KEY } from "./answers";
 
 export interface Saved {
   id: SubjectId;
@@ -8,23 +9,35 @@ export interface Saved {
   last?: { subject: SubjectId; topic: number };
 }
 
-import { ANSWERS_KEY } from "./answers";
+const BASE_KEY = "math-explorer:v1";
 
-const KEY = "math-explorer:v1";
+function resolveKey(userKey?: string): string {
+  return userKey ? `${BASE_KEY}:${userKey}` : BASE_KEY;
+}
 
-export function loadProgress(): Saved | null {
+export function loadProgress(userKey?: string): Saved | null {
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(resolveKey(userKey));
     return raw ? (JSON.parse(raw) as Saved) : null;
   } catch {
     return null;
   }
 }
 
-export function saveProgress(s: Saved) {
-  try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable: progress stays in memory */ }
+export function saveProgress(s: Saved, userKey?: string) {
+  try {
+    window.localStorage.setItem(resolveKey(userKey), JSON.stringify(s));
+  } catch {
+    /* storage unavailable: progress stays in memory */
+  }
 }
 
-export function clearProgress() {
-  try { for (const k of [KEY, "pilar:path:v1", ANSWERS_KEY]) window.localStorage.removeItem(k); } catch { /* ignore */ }
+export function clearProgress(userKey?: string) {
+  try {
+    for (const k of [resolveKey(userKey), "pilar:path:v1", ANSWERS_KEY]) {
+      window.localStorage.removeItem(k);
+    }
+  } catch {
+    /* ignore */
+  }
 }

@@ -68,10 +68,14 @@ export function useProfileSettings() {
   };
 
   const saveAccountProfile = async () => {
+    if (!fullName.trim()) {
+      setStatusMessage("Nama lengkap tidak boleh kosong.");
+      return;
+    }
     setIsSaving(true);
     setStatusMessage(null);
     const result = await updateUserProfile({
-      fullName,
+      fullName: fullName.trim(),
       profile: { school: school.trim(), grade, targets, difficulty },
     });
     setIsSaving(false);

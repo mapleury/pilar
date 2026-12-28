@@ -24,7 +24,10 @@ export function Home({ stats, settings, go, last }: { stats: Stats; settings: Se
   const [tkaDate, setTkaDate] = useState("");
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setTkaDate("");
+      return;
+    }
     let active = true;
     profileService.getSettings(user.id).then((saved) => {
       if (active) setTkaDate(saved.tkaTargetDate);

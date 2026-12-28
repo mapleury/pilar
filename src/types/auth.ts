@@ -1,3 +1,5 @@
+export type UserRole = "student" | "admin";
+
 export type GradeOption = "10" | "11" | "12/SMK";
 
 export type TargetSubject = "TKA" | "Matematika" | "Fisika" | "Kimia";
@@ -16,6 +18,7 @@ export interface UserAccount {
   fullName: string;
   email: string;
   password: string;
+  role: UserRole;
   onboardingCompleted: boolean;
   profile?: OnboardingProfile;
   createdAt: string;

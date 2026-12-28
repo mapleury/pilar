@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "../../../components/ui/Badge";
 import { GlassCard } from "../../../components/ui/GlassCard";
+import { FadeInView } from "../../../components/ui/MotionPrimitives";
 import { HeroGeometryCube } from "../../../components/illustrations/HeroGeometryCube";
 import { HeroMolecule } from "../../../components/illustrations/HeroMolecule";
 import { HERO_STATS, HERO_SUBJECT_PREVIEWS } from "../../../data/landingData";
@@ -22,7 +24,7 @@ export function HeroSection() {
       className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-12 pt-10 sm:px-6 lg:pt-16"
     >
       <div className="grid items-center gap-10 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
+        <FadeInView className="space-y-6 lg:col-span-7">
           <Badge tone="blue">EKSPLORASI STEM 3D</Badge>
 
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
@@ -62,9 +64,9 @@ export function HeroSection() {
               </li>
             ))}
           </ul>
-        </div>
+        </FadeInView>
 
-        <div className="lg:col-span-5">
+        <FadeInView delay={0.12} className="lg:col-span-5">
           <GlassCard className="p-6">
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pilih mata pelajaran">
               {SUBJECT_KEYS.map((key) => {
@@ -89,8 +91,18 @@ export function HeroSection() {
             </div>
 
             <div className="my-5 flex items-center justify-around">
-              <HeroGeometryCube className="h-36 w-36 sm:h-40 sm:w-40" />
-              <HeroMolecule className="h-28 w-28 sm:h-32 sm:w-32" />
+              <motion.div
+                animate={{ y: [0, -7, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <HeroGeometryCube className="h-36 w-36 sm:h-40 sm:w-40" />
+              </motion.div>
+              <motion.div
+                animate={{ y: [0, 7, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <HeroMolecule className="h-28 w-28 sm:h-32 sm:w-32" />
+              </motion.div>
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/90 p-4">
@@ -103,7 +115,7 @@ export function HeroSection() {
               </p>
             </div>
           </GlassCard>
-        </div>
+        </FadeInView>
       </div>
     </section>
   );

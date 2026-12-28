@@ -9,12 +9,16 @@ import { Tour } from "./Tour";
 import { Workspace } from "./Workspace";
 import { firstTopics } from "@/lib/topicState";
 import { clearProgress, loadProgress, saveProgress } from "@/lib/storage";
+import { useAuth } from "@/src/features/auth/context/AuthContext";
+import { analyticsService } from "@/src/services/analyticsService";
 
 import { Shell } from "./Shell";
 import { Home, Lab, Other, SubjectPage } from "./Pages";
 import { defaultSettings, groups, loadSettings, saveSettings, type GroupId, type Settings } from "@/lib/groups";
 
 export function Explorer() {
+  const { user } = useAuth();
+  const userKey = user?.id ?? "guest";
   const [route, setRoute] = useState("home");
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [id, setId] = useState<SubjectId>("geometry");
@@ -25,24 +29,31 @@ export function Explorer() {
   const [last, setLast] = useState<{ subject: SubjectId; topic: number } | undefined>();
   const [hydrated, setHydrated] = useState(false);
 
-  // Restore saved progress after mount (kept out of the first render so server and client HTML match).
+  // Restore saved progress per user account after mount.
   useEffect(() => {
-    const saved = loadProgress();
+    setHydrated(false);
+    const saved = loadProgress(userKey);
     if (saved) {
       const valid = (sid: SubjectId, t: number) => subjects.some((x) => x.id === sid && Number.isInteger(t) && t >= 0 && t < x.topics.length);
-      setTopics((p) => Object.fromEntries(subjects.map((x) => [x.id, valid(x.id, saved.topics?.[x.id]) ? saved.topics[x.id] : p[x.id]])) as Record<SubjectId, number>);
+      setTopics(Object.fromEntries(subjects.map((x) => [x.id, valid(x.id, saved.topics?.[x.id]) ? saved.topics[x.id] : 0])) as Record<SubjectId, number>);
       setVisited(new Set((saved.visited ?? []).filter((k) => { const [sid, t] = [k.slice(0, k.lastIndexOf("-")) as SubjectId, Number(k.slice(k.lastIndexOf("-") + 1))]; return valid(sid, t); })));
       setBest(Object.fromEntries(Object.entries(saved.best ?? {}).filter(([k, v]) => subjects.some((x) => x.id === k) && v && v.total > 0)));
-      if (saved.last && valid(saved.last.subject, saved.last.topic)) setLast(saved.last);
-      if (subjects.some((x) => x.id === saved.id)) setId(saved.id);
+      setLast(saved.last && valid(saved.last.subject, saved.last.topic) ? saved.last : undefined);
+      setId(subjects.some((x) => x.id === saved.id) ? saved.id : "geometry");
+    } else {
+      setTopics(firstTopics());
+      setVisited(new Set());
+      setBest({});
+      setLast(undefined);
+      setId("geometry");
     }
     setSettings(loadSettings());
     setHydrated(true);
-  }, []);
+  }, [userKey]);
 
   useEffect(() => {
-    if (hydrated) saveProgress({ id, topics, visited: [...visited], best, last });
-  }, [hydrated, id, topics, visited, best, last]);
+    if (hydrated) saveProgress({ id, topics, visited: [...visited], best, last }, userKey);
+  }, [hydrated, id, topics, visited, best, last, userKey]);
 
   useEffect(() => { if (hydrated) saveSettings(settings); }, [hydrated, settings]);
 
@@ -73,7 +84,7 @@ export function Explorer() {
 
   const reset = () => {
     if (!window.confirm("Hapus semua progres dan skor kuis yang tersimpan?")) return;
-    clearProgress();
+    clearProgress(userKey);
     setTopics(firstTopics());
     setVisited(new Set()); setBest({}); setLast(undefined); setId("geometry"); go("home");
   };
@@ -97,7 +108,10 @@ export function Explorer() {
               : subject ? (
                 <Quiz key={subject.id} subject={subject} onBack={() => go(`learn/${subject.id}`)}
                   onNext={() => go(`quiz/${subjects[(subjects.findIndex((s) => s.id === subject.id) + 1) % subjects.length].id}`)}
-                  onFinish={(score, total) => setBest((p) => (!p[subject.id] || score / total >= p[subject.id]!.score / p[subject.id]!.total ? { ...p, [subject.id]: { score, total } } : p))} />
+                  onFinish={(score, total) => {
+                  setBest((p) => (!p[subject.id] || score / total >= p[subject.id]!.score / p[subject.id]!.total ? { ...p, [subject.id]: { score, total } } : p));
+                  void analyticsService.recordQuizSession(userKey, subject.id, score, total);
+                }} />
               ) : <Other page={page} stats={stats} go={go} settings={settings} setSettings={setSettings} reset={reset} />}
           </motion.main>
         </Shell>

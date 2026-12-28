@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 import { BookOpen, Box, Sparkles, Target } from "lucide-react";
+import {
+  StaggerContainer,
+  StaggerItem,
+} from "../../../components/ui/MotionPrimitives";
 import { HIGHLIGHTS_ITEMS } from "../../../data/landingData";
 import type { HighlightItem } from "../../../types/landing";
 
@@ -13,19 +17,18 @@ const ICON_MAP: Record<HighlightItem["iconName"], ReactNode> = {
 export function HighlightsStrip() {
   return (
     <section aria-label="Sorotan utama" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StaggerContainer className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {HIGHLIGHTS_ITEMS.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-md"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100">
-              {ICON_MAP[item.iconName]}
-            </span>
-            <span>{item.label}</span>
-          </div>
+          <StaggerItem key={item.id}>
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-md">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100">
+                {ICON_MAP[item.iconName]}
+              </span>
+              <span>{item.label}</span>
+            </div>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerContainer>
     </section>
   );
 }
