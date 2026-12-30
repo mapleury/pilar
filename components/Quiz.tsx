@@ -19,8 +19,8 @@ export function Quiz({ subject, onBack, onNext, onFinish }: { subject: Subject; 
 
   if (!filter) {
     return (
-      <div className="mx-auto max-w-xl">
-        <button onClick={onBack} className="text-sm text-muted hover:text-ink">← Kembali belajar</button>
+      <div className="mx-auto flex min-h-[calc(100vh-11rem)] w-full max-w-xl flex-col justify-center py-4">
+        <button onClick={onBack} className="self-start text-sm text-muted hover:text-ink">← Kembali belajar</button>
         <h2 className="mt-4 text-3xl font-semibold tracking-tight">Kuis {subject.title}</h2>
         <p className="mt-2 text-muted">Pilih tingkat kesulitan. Petunjuk bersifat opsional, dan setiap jawaban disertai penjelasan.</p>
         <div className="mt-6 grid gap-3">
@@ -38,7 +38,7 @@ export function Quiz({ subject, onBack, onNext, onFinish }: { subject: Subject; 
   if (done) {
     const pct = Math.round((score / list.length) * 100);
     return (
-      <div className="mx-auto max-w-xl text-center">
+      <div className="mx-auto flex min-h-[calc(100vh-11rem)] w-full max-w-xl flex-col justify-center py-4 text-center">
         <p className="text-sm text-muted">{subject.title} · {filterName(filter)}</p>
         <p className="mt-3 text-6xl font-semibold tracking-tight">{score}<span className="text-muted">/{list.length}</span></p>
         <p className="mt-3 text-muted">{pct >= 80 ? "Pemahamanmu sangat baik. Coba tingkat yang lebih sulit." : pct >= 50 ? "Kemajuan yang bagus. Lihat lagi model 3D untuk soal yang salah." : "Luangkan waktu lagi dengan model 3D, lalu coba lagi."}</p>
@@ -54,7 +54,7 @@ export function Quiz({ subject, onBack, onNext, onFinish }: { subject: Subject; 
   const q = list[idx];
   const last = idx === list.length - 1;
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto flex min-h-[calc(100vh-11rem)] w-full max-w-xl flex-col justify-center py-4">
       <div className="flex items-center justify-between text-sm text-muted">
         <button onClick={onBack} className="hover:text-ink">← Keluar</button>
         <span>Soal {idx + 1} dari {list.length} · Skor {score}</span>

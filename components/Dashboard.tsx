@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import NextLink from "next/link";
 import { subjectById, type SubjectId } from "@/lib/data";
 import { groups } from "@/lib/groups";
+import { defaultGamification, type GamificationState } from "@/lib/gamification";
 import { DailyMissionsCard } from "@/src/features/dashboard/components/DailyMissionsCard";
 import {
   LiveAccuracyCard,
@@ -24,7 +25,16 @@ export interface Stats {
 
 type Go = (r: string) => void;
 
-function percent(ids: SubjectId[], s: Stats): number {
+export const Bar = ({ v }: { v: number }) => (
+  <div className="h-2 overflow-hidden rounded-full bg-soft">
+    <div
+      className="h-full rounded-full bg-accent transition-all duration-500"
+      style={{ width: `${v}%` }}
+    />
+  </div>
+);
+
+export function percent(ids: SubjectId[], s: Stats): number {
   const total = ids.reduce((n, id) => n + subjectById(id).topics.length + 1, 0);
   const done = ids.reduce(
     (n, id) =>
@@ -36,7 +46,7 @@ function percent(ids: SubjectId[], s: Stats): number {
   return Math.round((done / total) * 100);
 }
 
-function bestOf(ids: SubjectId[], s: Stats): string {
+export function bestOf(ids: SubjectId[], s: Stats): string {
   const all = ids.flatMap((id) =>
     s.best[id]
       ? [Math.round((s.best[id]!.score / s.best[id]!.total) * 100)]
@@ -88,7 +98,10 @@ function ActionButton({
   );
 }
 
-export function widgets(go: Go) {
+export function widgets(
+  go: Go,
+  _gamification: GamificationState = defaultGamification()
+) {
   return {
     practice: (
       <MetricWidgetCard title="Latihan" meta="Kuis TKA" dataTour="practice">
@@ -121,8 +134,10 @@ export function widgets(go: Go) {
     ),
     games: (
       <MetricWidgetCard title="Belajar lewat game" meta="Interaktif">
-        <p className="text-sm text-slate-500">Mini-game STEM interaktif segera hadir.</p>
-        <ActionButton go={go} to="games">Lihat game</ActionButton>
+        <p className="text-sm text-slate-600">
+          Teka-teki, fisika, rakit molekul, misi berwaktu, &amp; boss challenge.
+        </p>
+        <ActionButton go={go} to="games">Mainkan game</ActionButton>
       </MetricWidgetCard>
     ),
     rewards: (

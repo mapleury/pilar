@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { subjectById } from "@/lib/data";
+import { subjectById, type SubjectId } from "@/lib/data";
 import { daysUntil, groups, type GroupId, type Settings } from "@/lib/groups";
+import { defaultGamification, type GamificationState } from "@/lib/gamification";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import {
   formatTargetDateId,
@@ -11,14 +13,37 @@ import {
   profileService,
 } from "@/src/services/profileService";
 import { SubjectViz } from "./viz";
-import { Subjects, widgets, type Stats } from "./Dashboard";
-import type { SubjectId } from "@/lib/data";
+import { Subjects, bestOf, percent, widgets, type Stats } from "./Dashboard";
+import { GamesHub } from "./games/GamesHub";
+import { RewardsPage } from "./RewardsPage";
+import type { PlanetInfo } from "./viz/SolarSystemHub";
+
+const SolarSystemHub = dynamic(() => import("./viz/SolarSystemHub"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[370px] items-center justify-center rounded-3xl border border-white/80 bg-gradient-to-br from-[#F8FAFF] via-[#EFF4FF] to-[#FFF6EF] text-sm text-[#1E3A8A]">
+      Memuat Ekosistem 3D Pilar…
+    </div>
+  ),
+});
 
 type Go = (r: string) => void;
 const pill = "rounded-full border border-line px-3 py-1.5 text-xs transition hover:border-accent hover:text-accent";
 const Title = ({ children }: { children: React.ReactNode }) => <h1 className="mb-5 text-3xl font-semibold tracking-tight">{children}</h1>;
 
-export function Home({ stats, settings, go, last }: { stats: Stats; settings: Settings; go: Go; last?: { subject: SubjectId; topic: number } }) {
+export function Home({
+  stats,
+  settings,
+  go,
+  last,
+  gamification = defaultGamification(),
+}: {
+  stats: Stats;
+  settings: Settings;
+  go: Go;
+  last?: { subject: SubjectId; topic: number };
+  gamification?: GamificationState;
+}) {
   const router = useRouter();
   const { user } = useAuth();
   const [tkaDate, setTkaDate] = useState("");
@@ -35,7 +60,7 @@ export function Home({ stats, settings, go, last }: { stats: Stats; settings: Se
     return () => { active = false; };
   }, [user]);
 
-  const w = widgets(go);
+  const w = widgets(go, gamification);
   const resolvedDate = tkaDate || settings.tka;
   const days = resolvedDate ? getDaysUntilTka(resolvedDate) : daysUntil(settings.tka);
   const formattedTarget = formatTargetDateId(resolvedDate);
@@ -44,8 +69,48 @@ export function Home({ stats, settings, go, last }: { stats: Stats; settings: Se
     ? `Kelas ${user.profile.grade} • ${user.profile.school}`
     : null;
 
+  const planets: PlanetInfo[] = [
+    {
+      id: "math",
+      title: "Matematika",
+      subtitle: "Aljabar, Geometri, Trigonometri, Statistika",
+      progress: percent(groups[0].subjects, stats),
+      bestQuiz: bestOf(groups[0].subjects, stats),
+      color: "#385DD6",
+      orbitRadius: 2.8,
+      size: 0.43,
+      speed: 0.32,
+      initialAngle: 0.4,
+    },
+    {
+      id: "physics",
+      title: "Fisika",
+      subtitle: "Kinematika, Dinamika, Fluida, Kalor, Listrik",
+      progress: percent(groups[1].subjects, stats),
+      bestQuiz: bestOf(groups[1].subjects, stats),
+      color: "#1E3A8A",
+      orbitRadius: 4.15,
+      size: 0.49,
+      speed: 0.22,
+      initialAngle: 2.5,
+    },
+    {
+      id: "chemistry",
+      title: "Kimia",
+      subtitle: "Struktur Atom, Ikatan & Geometri Molekul",
+      progress: percent(groups[2].subjects, stats),
+      bestQuiz: bestOf(groups[2].subjects, stats),
+      color: "#FB732A",
+      orbitRadius: 5.5,
+      size: 0.45,
+      speed: 0.16,
+      initialAngle: 4.6,
+    },
+  ];
+
   return (
     <div className="space-y-5">
+      <SolarSystemHub planets={planets} calm={settings.calm} onSelect={(g) => go(`subject/${g}`)} />
       <div className="grid items-stretch gap-4 md:grid-cols-3">
         <section className="card flex flex-col justify-between md:col-span-2">
           <div>
@@ -104,7 +169,9 @@ export function Home({ stats, settings, go, last }: { stats: Stats; settings: Se
       </div>
       <Subjects stats={stats} go={go} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[w.practice, w.streak, w.xp, w.missions, w.accuracy, w.time, w.topics, w.tree, w.videos, w.games, w.next, w.rewards, ].map((c, i) => <div key={i} className={`grid ${[6, 10, 11].includes(i) ? "sm:col-span-2" : ""}`}>{c}</div>)}
+        {[w.practice, w.streak, w.xp, w.missions, w.accuracy, w.time, w.topics, w.tree, w.videos, w.games, w.next, w.rewards].map((c, i) => (
+          <div key={i} className={`grid ${[6, 10, 11].includes(i) ? "sm:col-span-2" : ""}`}>{c}</div>
+        ))}
       </div>
     </div>
   );
@@ -155,18 +222,36 @@ export function Lab({ group, subject, topic, go }: { group: GroupId; subject?: S
 }
 
 const soon: Record<string, [string, string[]]> = {
-  games: ["Game", ["Teka-teki matematika", "Tantangan fisika", "Rakit molekul", "Misi berwaktu", "Boss challenge", "Mini-game harian"]],
   community: ["Komunitas", ["Forum diskusi", "Tanya jawab", "Kelompok belajar", "Tantangan mingguan", "Pencapaian bersama", "Papan peringkat"]],
   admin: ["Admin", ["Kelola siswa", "Kelola konten", "Kelola kuis", "Analitik performa", "Kelola papan peringkat"]],
 };
 const Soon = ({ items }: { items: string[] }) => <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map((t) => <div key={t} className="card"><h2 className="font-semibold">{t}</h2><p className="mt-1 text-sm text-muted">Segera hadir</p></div>)}</div>;
 
-export function Other({ page, stats, go, settings, setSettings, reset }: { page: string; stats: Stats; go: Go; settings: Settings; setSettings: (s: Settings) => void; reset: () => void }) {
-  const w = widgets(go);
+export function Other({
+  page,
+  stats,
+  go,
+  settings,
+  setSettings,
+  reset,
+  gamification = defaultGamification(),
+  onGameResult = () => {},
+}: {
+  page: string;
+  stats: Stats;
+  go: Go;
+  settings: Settings;
+  setSettings: (s: Settings) => void;
+  reset: () => void;
+  gamification?: GamificationState;
+  onGameResult?: (gameId: string, score: number, won: boolean, isDaily?: boolean) => void;
+}) {
+  const w = widgets(go, gamification);
   const grid = (items: React.ReactNode[]) => <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map((c, i) => <div key={i} className="grid">{c}</div>)}</div>;
+  if (page === "games") return <><Title>Game Edukasi</Title><GamesHub gamification={gamification} onGameResult={onGameResult} /></>;
   if (soon[page]) return <><Title>{soon[page][0]}</Title><Soon items={soon[page][1]} /></>;
   if (page === "stats") return <><Title>Statistik</Title><div className="mb-4"><Subjects stats={stats} go={go} /></div>{grid([w.accuracy, w.time, w.topics, w.next])}</>;
-  if (page === "rewards") return <><Title>Hadiah</Title>{grid([w.xp, w.streak, w.missions, w.tree, w.rewards])}</>;
+  if (page === "rewards") return <><Title>Hadiah & Pulau 3D</Title><RewardsPage gamification={gamification} userName={settings.name} calm={settings.calm} go={go} /></>;
   if (page === "practice") return (
     <><Title>Latihan</Title>
       {grid([...groups.flatMap((g) => g.subjects).map((id) => <button key={id} onClick={() => go(`quiz/${id}`)} className="card text-left font-semibold">Kuis {subjectById(id).title}</button>), <div key="tka" className="card"><h2 className="font-semibold">Simulasi TKA berwaktu</h2><p className="text-sm text-muted">Segera hadir</p></div>])}
