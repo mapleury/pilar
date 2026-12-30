@@ -1,5 +1,6 @@
 import type { SubjectId } from "./data";
 import { ANSWERS_KEY } from "./answers";
+import { GAMIFICATION_KEY } from "./gamification";
 
 export interface Saved {
   id: SubjectId;
@@ -34,7 +35,7 @@ export function saveProgress(s: Saved, userKey?: string) {
 
 export function clearProgress(userKey?: string) {
   try {
-    for (const k of [resolveKey(userKey), "pilar:path:v1", ANSWERS_KEY]) {
+    for (const k of [resolveKey(userKey), "pilar:path:v1", ANSWERS_KEY, GAMIFICATION_KEY]) {
       window.localStorage.removeItem(k);
     }
   } catch {
