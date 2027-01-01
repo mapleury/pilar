@@ -1,18 +1,34 @@
+
+
+
+
+
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
-body { min-height: 100vh; color: #111; background: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; font-size: 106.25%; }
+body { min-height: 100vh; color: #0f172a; background: #F6F8FC; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 
 @layer components {
-  .glass { @apply border border-slate-200/90 bg-white/95 shadow-sm transition duration-200; }
-  button.glass:hover, .card:hover { @apply -translate-y-0.5 border-slate-300 shadow-md shadow-slate-900/5; }
-  .card { @apply min-w-0 rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm shadow-slate-900/[0.03] transition duration-200; }
-  .btn-primary { @apply bg-[#3B5BDB] text-white transition hover:bg-[#2F4AC2]; }
+  .glass { @apply rounded-3xl border border-slate-200 bg-white/90 shadow-sm backdrop-blur transition duration-200; }
+  button.glass:hover, .card:hover { @apply -translate-y-1 border-[#3B5BDB]/40 shadow-lg shadow-[#3B5BDB]/10; }
+  .card { @apply min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 sm:p-6; }
+  .btn-primary { @apply bg-[#3B5BDB] font-semibold text-white transition hover:bg-[#2F4AC2] active:scale-95; }
+  .chip { @apply rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-gradient-to-r hover:from-indigo-50 hover:to-orange-50 active:scale-95; }
+  .hero { @apply rounded-3xl border border-slate-200 bg-gradient-to-t from-blue-100 via-blue-50 to-white p-6 sm:p-8; }
 }
+:focus-visible { outline: 3px solid #3B5BDB; outline-offset: 2px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 .tour-blur { position: fixed; z-index: 60; background: rgba(255,255,255,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .tour-ring { border: 3px solid #385dd6; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card, .glass { transition: none; } }
+
+/* Variables the glass button reads */
+:root { --background: #ffffff; --foreground: #0f172a; }
+.kuis-glass { width: fit-content; --foreground: #ffffff; }
+.kuis-glass .glass-button { background: linear-gradient(110deg, #3B5BDB, #5B7CF0 55%, #FF9962); }
+.kuis-glass.kuis-wide { width: 100%; max-width: 18rem; }
+.kuis-wide .glass-button { width: 100%; box-shadow: 0 10px 24px rgba(59,91,219,.4); }

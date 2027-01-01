@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ChevronDown,
+  Folder,
   Atom,
   Award,
   BarChart3,
@@ -20,6 +22,9 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { subjectById } from "@/lib/data";
+import { groups } from "@/lib/groups";
+import { FlameEdges } from "@/components/ui/FlameEdges";
 import { BrandLogo } from "@/src/components/ui/BrandLogo";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { FloatingCalculator } from "@/src/features/calculator/components/FloatingCalculator";
@@ -105,6 +110,16 @@ const NAV_ICONS: Record<string, ReactNode> = {
   settings: <Settings className="h-4 w-4 shrink-0" />,
 };
 
+const FOLDER_COLORS: Record<string, string> = { "subject/math": "#3B5BDB", "subject/physics": "#F97316", "subject/chemistry": "#93A7F0" };
+
+/** Topic counts and sub-folders for the subject rows, taken from the lesson data. */
+const FOLDERS = Object.fromEntries(
+  groups.map((g) => {
+    const children = g.subjects.map((id) => ({ id: `learn/${id}`, label: subjectById(id).title, count: subjectById(id).topics.length }));
+    return [`subject/${g.id}`, { count: children.reduce((n, c) => n + c.count, 0), children: children.length > 1 ? children : [] }];
+  }),
+);
+
 export function Shell({
   route,
   go,
@@ -176,60 +191,64 @@ export function Shell({
     </span>
   );
 
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>("subject/math");
+
+  const row = (id: string, label: string, icon: ReactNode, count?: number) => {
+    const active = isActive(id);
+    const href = resolveHref(id);
+    const props = {
+      "aria-current": active ? ("page" as const) : undefined,
+      onPointerEnter: () => setHovered(id),
+      onPointerLeave: () => setHovered(null),
+      className: `relative isolate flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+        active ? "border-slate-200 bg-white font-semibold text-slate-900 shadow-sm" : "border-transparent font-medium text-slate-600 hover:bg-white/70"
+      }`,
+    };
+    const inner = (
+      <>
+        {(active || hovered === id) && <FlameEdges />}
+        <span className="relative shrink-0">{icon}</span>
+        <span className="relative min-w-0 flex-1 truncate">{label}</span>
+        {count !== undefined && <span className="relative text-xs tabular-nums text-slate-500">{count}</span>}
+      </>
+    );
+    return href ? (
+      <Link href={href} prefetch onClick={() => { setOpen(false); setPendingId(id); }} {...props}>{inner}</Link>
+    ) : (
+      <button type="button" onClick={() => handleNav(id)} {...props}>{inner}</button>
+    );
+  };
+
+  const folderIcon = (color: string) => <Folder className="h-4 w-4" fill={color} color={color} />;
+
   const menu = (
-    <nav aria-label="Menu utama" className="space-y-3.5">
+    <nav aria-label="Menu utama" className="space-y-4">
       {navGroups.map((group) => (
         <div key={group.title || "root"} className="space-y-0.5">
-          {group.title && (
-            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              {group.title}
-            </p>
-          )}
+          {group.title && <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wide text-slate-500">{group.title}</p>}
           {group.items.map((item) => {
-            const active = isActive(item.id);
-            const href = resolveHref(item.id);
-            const itemClass = `flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
-              active
-                ? "bg-[#3B5BDB] text-white shadow-sm shadow-[#3B5BDB]/20"
-                : "text-slate-700 hover:bg-slate-100/90 hover:text-slate-900"
-            }`;
-            const inner = (
-              <>
-                <span className="flex items-center gap-2.5 truncate">
-                  {NAV_ICONS[item.id]}
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {item.soon && !active && (
-                  <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
-                    Segera
-                  </span>
-                )}
-              </>
-            );
-            if (href) {
-              return (
-                <Link
-                  key={item.id}
-                  href={href}
-                  prefetch
-                  onClick={() => { setOpen(false); setPendingId(item.id); }}
-                  aria-current={active ? "page" : undefined}
-                  className={itemClass}
-                >
-                  {inner}
-                </Link>
-              );
-            }
+            const folder = FOLDERS[item.id];
+            if (!folder) return <div key={item.id}>{row(item.id, item.label, NAV_ICONS[item.id])}</div>;
+            const isOpen = expanded === item.id;
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                aria-current={active ? "page" : undefined}
-                className={itemClass}
-              >
-                {inner}
-              </button>
+              <div key={item.id}>
+                <div className="flex items-center gap-1">
+                  {folder.children.length ? (
+                    <button type="button" aria-label={`Buka folder ${item.label}`} aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : item.id)} className="grid h-8 w-6 shrink-0 place-items-center text-slate-500">
+                      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpen ? "" : "-rotate-90"}`} />
+                    </button>
+                  ) : (
+                    <span className="w-6 shrink-0" />
+                  )}
+                  {row(item.id, item.label, folderIcon(FOLDER_COLORS[item.id]), folder.count)}
+                </div>
+                {isOpen && folder.children.length > 0 && (
+                  <div className="ml-6 space-y-0.5 border-l border-slate-200 pl-3">
+                    {folder.children.map((c) => <div key={c.id}>{row(c.id, c.label, folderIcon("#B4C0EE"), c.count)}</div>)}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -254,7 +273,7 @@ export function Shell({
     <>
       <aside
         data-tour="nav"
-        className="fixed bottom-4 left-4 top-4 z-30 hidden w-60 overflow-y-auto rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-sm shadow-slate-900/[0.04] lg:block"
+        className="fixed bottom-4 left-4 top-4 z-30 hidden w-60 overflow-y-auto rounded-3xl border border-slate-200 bg-[#F8F9FB] p-3 shadow-sm shadow-slate-900/[0.04] lg:block"
       >
         <button type="button" onClick={() => handleNav(brandTargetId)} className="mb-4 px-2 text-left">
           {brandHeader}
@@ -263,7 +282,7 @@ export function Shell({
       </aside>
       <header
         data-tour="nav"
-        className="sticky top-3 z-30 mx-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-sm lg:hidden"
+        className="sticky top-3 z-30 mx-3 rounded-2xl border border-slate-200 bg-[#F8F9FB] p-3 shadow-sm lg:hidden"
       >
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => handleNav(brandTargetId)} className="text-left">
@@ -278,7 +297,7 @@ export function Shell({
             {open ? "Tutup" : "Menu"}
           </button>
         </div>
-        {open && <div className="mt-3 max-h-[70vh] overflow-y-auto">{menu}</div>}
+        {open && <div className="mt-3 max-h-[70dvh] overflow-y-auto overscroll-contain">{menu}</div>}
       </header>
       <div className="lg:pl-[17rem]">{children}</div>
       <FloatingCalculator />

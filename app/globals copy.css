@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; font-size: 106.25%; }
+body { min-height: 100vh; color: #0f172a; background: #F6F8FC; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+
+@layer components {
+  .glass { @apply rounded-3xl border border-slate-200 bg-white/90 shadow-sm backdrop-blur transition duration-200; }
+  button.glass:hover, .card:hover { @apply -translate-y-1 border-[#3B5BDB]/40 shadow-lg shadow-[#3B5BDB]/10; }
+  .card { @apply min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 sm:p-6; }
+  .btn-primary { @apply bg-[#3B5BDB] font-semibold text-white transition hover:bg-[#2F4AC2] active:scale-95; }
+  .chip { @apply rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-[#DBE3FF] active:scale-95; }
+  .hero { @apply rounded-3xl border border-slate-200 bg-gradient-to-t from-blue-100 via-blue-50 to-white p-6 sm:p-8; }
+}
+:focus-visible { outline: 3px solid #3B5BDB; outline-offset: 2px; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.tour-blur { position: fixed; z-index: 60; background: rgba(255,255,255,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.tour-ring { border: 3px solid #385dd6; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card, .glass { transition: none; } }
+
+/* Variables the glass button reads */
+:root { --background: #ffffff; --foreground: #0f172a; }
+.kuis-glass { width: fit-content; }
+.kuis-glass .glass-button { background: linear-gradient(110deg, #FF9962, #FFC4A3 50%, #FFFFFF 82%, #DBE3FF); box-shadow: 0 4px 12px rgba(249,115,22,.16); }
+.kuis-glass .glass-button-shadow { opacity: .35; }
+.kuis-glass.kuis-medium { min-width: 10.5rem; }
+.kuis-medium .glass-button { width: 100%; }

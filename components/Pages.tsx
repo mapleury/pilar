@@ -177,33 +177,6 @@ export function Home({
   );
 }
 
-export function SubjectPage({ group, go }: { group: GroupId; go: Go }) {
-  const g = groups.find((x) => x.id === group)!;
-  return (
-    <>
-      <Title>{g.title}</Title>
-      {g.subjects.map((id) => (
-        <section key={id} className="mb-6">
-          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">{subjectById(id).title}</h2><button onClick={() => go(`quiz/${id}`)} className={pill}>Kuis</button></div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {subjectById(id).topics.map((t, i) => (
-              <article key={t.title} className="card">
-                <h3 className="text-sm font-semibold">{t.title}</h3>
-                <p className="mb-3 mt-1 text-xs text-muted">{t.summary}</p>
-                <div className="flex flex-wrap gap-2">
-                  <button onClick={() => go(`path/${id}/${i}`)} className={pill}>Bertahap</button>
-                  <button onClick={() => go(`learn/${id}/${i}`)} className={pill}>Materi</button>
-                  <button onClick={() => go(`lab/${group}/${id}/${i}`)} className={pill}>Lab 3D</button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
-    </>
-  );
-}
-
 export function Lab({ group, subject, topic, go }: { group: GroupId; subject?: SubjectId; topic: number; go: Go }) {
   const g = groups.find((x) => x.id === group)!;
   const id = subject && g.subjects.includes(subject) ? subject : g.subjects[0];

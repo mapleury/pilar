@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { Lightbulb } from "lucide-react";
 import type { Question } from "@/lib/data";
 import { levelLabel } from "@/lib/data";
 import { saveAnswer } from "@/lib/answers";
@@ -36,8 +37,8 @@ export function QuestionCard({ q, onResult, footer }: { q: Question; onResult?: 
           <button onClick={() => setHint(true)} disabled={hint} className="ml-auto text-xs text-accent underline-offset-4 hover:underline disabled:no-underline disabled:opacity-60">{hint ? "Petunjuk ditampilkan" : "Lihat petunjuk"}</button>
         )}
       </div>
-      <h3 className="mt-3 text-lg font-medium leading-snug">{q.prompt}</h3>
-      {hint && !answered && <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 rounded-xl bg-soft px-4 py-3 text-sm text-muted">💡 {q.hint}</motion.p>}
+      <h3 className="mt-4 text-xl font-semibold leading-snug">{q.prompt}</h3>
+      {hint && !answered && <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex gap-2 rounded-2xl bg-orange-50 px-4 py-3 text-sm text-slate-700"><Lightbulb className="h-5 w-5 shrink-0" />{q.hint}</motion.p>}
 
       {q.type === "statements" ? (
         <div className="mt-4 grid gap-2.5">
@@ -63,7 +64,7 @@ export function QuestionCard({ q, onResult, footer }: { q: Question; onResult?: 
             const isRight = q.type === "multi" ? q.answers.includes(i) : i === q.answer, isPicked = picked.includes(i);
             const state = !answered ? (isPicked ? CHOSEN : IDLE) : isRight ? RIGHT : isPicked ? WRONG : "border-line opacity-60";
             return (
-              <button key={i} role={type === "multi" ? "checkbox" : "radio"} aria-checked={isPicked} disabled={answered} onClick={() => (type === "multi" ? toggle(i) : submit([i]))} className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm transition ${state}`}>
+              <button key={i} role={type === "multi" ? "checkbox" : "radio"} aria-checked={isPicked} disabled={answered} onClick={() => (type === "multi" ? toggle(i) : submit([i]))} className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-base transition active:scale-[0.99] ${state}`}>
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center border border-current text-xs ${type === "multi" ? "rounded-md" : "rounded-full"}`}>{answered && isRight ? "✓" : answered && isPicked ? "✕" : String.fromCharCode(65 + pos)}</span>
                 <span>{q.options[i]}</span>
               </button>

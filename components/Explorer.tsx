@@ -20,7 +20,9 @@ import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { analyticsService } from "@/src/services/analyticsService";
 
 import { Shell } from "./Shell";
-import { Home, Lab, Other, SubjectPage } from "./Pages";
+import { Lab, Other } from "./Pages";
+import { SubjectPage } from "./SubjectPage";
+import { DashboardHome } from "./dashboard/DashboardHome";
 import { defaultSettings, groups, loadSettings, saveSettings, type GroupId, type Settings } from "@/lib/groups";
 
 export function Explorer() {
@@ -148,8 +150,8 @@ export function Explorer() {
       <div className="min-h-screen bg-[#F6F8FC]">
         <Shell route={navRoute} go={go}>
           <motion.main key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
-            {page === "home" ? <Home stats={stats} settings={settings} go={go} last={last} gamification={gamification} />
-              : page === "subject" ? <SubjectPage group={group} go={go} />
+            {page === "home" ? <DashboardHome stats={stats} settings={settings} go={go} last={last} gamification={gamification} />
+              : page === "subject" ? <SubjectPage group={group} go={go} visited={visited} last={last} />
               : page === "lab" ? <Lab group={group} subject={sid} topic={topic} go={go} />
               : subject && page === "path" ? <StepLearn key={`${sid}-${topic}`} subject={subject} topic={topic} onTopic={setTopic} onBack={back} />
               : subject && page === "learn" ? <Workspace subject={subject} topic={topic} onTopic={setTopic} onBack={back} onQuiz={() => go(`quiz/${sid}`)} />

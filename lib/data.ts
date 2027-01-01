@@ -59,7 +59,7 @@ export const subjects: Subject[] = [
   {
     id: "geometry",
     title: "Geometri",
-    blurb: "Bangun, sudut, luas, volume, dan lingkaran sebagai benda 3D yang bisa kamu putar sendiri.",
+    blurb: "Sudut, luas, volume, dan lingkaran dalam 3D.",
     topics: [
       {
         title: "Bangun Ruang",
@@ -72,7 +72,7 @@ export const subjects: Subject[] = [
         instructions: "Pilih bangun, lalu geser slidernya. Perhatikan volume tumbuh jauh lebih cepat daripada luas permukaan.",
         example: {
           problem: "Sebuah kerucut berjari-jari 3 dan tingginya 4. Tentukan volume dan luas permukaannya.",
-          steps: ["Garis pelukis s = √(3² + 4²) = 5.", "Volume = 1/3 · π · 3² · 4 = 12π ≈ 37.70.", "Luas permukaan = π·3² + π·3·5 = 24π ≈ 75.40."],
+          steps: ["Garis pelukis s = √(3² + 4²) = 5.", "Volume = 1/3 · π · 3² · 4 = 12π ≈ 37,70.", "Luas permukaan = π·3² + π·3·5 = 24π ≈ 75,40."],
         },
       },
       {
@@ -83,7 +83,7 @@ export const subjects: Subject[] = [
         instructions: "Ubah jari-jari, lalu geser sudut juring dan bandingkan panjang busur serta luasnya.",
         example: {
           problem: "Sebuah juring berjari-jari 6 dan bersudut 60°. Tentukan luasnya.",
-          steps: ["60° = π/3 radian.", "Luas = ½ · 6² · π/3 = 6π ≈ 18.85."],
+          steps: ["60° = π/3 radian.", "Luas = ½ · 6² · π/3 = 6π ≈ 18,85."],
         },
       },
       {
@@ -146,7 +146,7 @@ export const subjects: Subject[] = [
   {
     id: "algebra",
     title: "Aljabar",
-    blurb: "Persamaan, fungsi, dan suku banyak sebagai garis, kurva, dan permukaan yang bisa digeser.",
+    blurb: "Persamaan dan fungsi sebagai garis, kurva, dan permukaan.",
     topics: [
       {
         title: "Fungsi Linear",
@@ -276,7 +276,7 @@ export const subjects: Subject[] = [
   {
     id: "trigonometry",
     title: "Trigonometri",
-    blurb: "Sinus, kosinus, dan tangen sebagai ukuran hidup pada segitiga, lingkaran satuan, dan gelombang.",
+    blurb: "Sin, cos, dan tan pada segitiga, lingkaran, dan gelombang.",
     topics: [
       {
         title: "Lingkaran Satuan",
@@ -297,7 +297,7 @@ export const subjects: Subject[] = [
         instructions: "Ubah sudut dan sisi miring, lalu bandingkan panjang sisi dengan perbandingannya.",
         example: {
           problem: "Tangga 8 m bersandar membentuk sudut 60° dengan tanah. Berapa tinggi yang dicapai?",
-          steps: ["Tinggi adalah sisi depan sudut 60°, tangga adalah sisi miring.", "tinggi = 8 · sin 60° = 8 · √3/2 = 4√3 ≈ 6.93 m."],
+          steps: ["Tinggi adalah sisi depan sudut 60°, tangga adalah sisi miring.", "tinggi = 8 · sin 60° = 8 · √3/2 = 4√3 ≈ 6,93 m."],
         },
       },
       {
@@ -341,7 +341,7 @@ export const subjects: Subject[] = [
       {
         topic: 1, level: "Hard", prompt: "Tangga 8 m bersandar di dinding membentuk sudut 60° dengan tanah. Berapa tinggi dinding yang dicapai?", options: ["4 m", "4√3 m", "8√3 m", "8/√3 m"], answer: 1,
         hint: "Tinggi ada di depan sudut 60° dan tangga adalah sisi miring.",
-        why: ["4 m adalah jarak mendatar ke dinding (8 cos 60°).", "Benar: 8 · sin 60° = 8 · √3/2 = 4√3 ≈ 6.93 m.", "8√3 lebih panjang dari tangganya, tidak mungkin.", "8/√3 membagi, seharusnya mengalikan dengan sinus."],
+        why: ["4 m adalah jarak mendatar ke dinding (8 cos 60°).", "Benar: 8 · sin 60° = 8 · √3/2 = 4√3 ≈ 6,93 m.", "8√3 lebih panjang dari tangganya, tidak mungkin.", "8/√3 membagi, seharusnya mengalikan dengan sinus."],
       },
       {
         topic: 0, level: "Hard", prompt: "Jika sin θ = 3/5 dan θ di kuadran II, berapa cos θ?", options: ["4/5", "−4/5", "3/4", "−3/4"], answer: 1,
@@ -363,7 +363,7 @@ export const subjects: Subject[] = [
   {
     id: "statistics",
     title: "Statistika & Peluang",
-    blurb: "Mean, median, modus, dan peluang lewat data 3D serta distribusi peluang.",
+    blurb: "Mean, median, modus, dan peluang.",
     topics: [
       {
         title: "Kumpulan Data",
@@ -437,9 +437,9 @@ export const subjects: Subject[] = [
         why: ["1/6 hanya menghitung satu sisi.", "Benar: 2 sisi dari 6 adalah 1/3.", "1/2 berarti tiga sisi.", "2/3 berarti empat sisi."],
       },
       {
-        topic: 2, level: "Medium", prompt: "Percobaan binomial dengan n = 10 dan p = 0.3. Berapa rata-rata banyaknya sukses?", options: ["0.3", "3", "7", "10"], answer: 1,
+        topic: 2, level: "Medium", prompt: "Percobaan binomial dengan n = 10 dan p = 0,3. Berapa rata-rata banyaknya sukses?", options: ["0,3", "3", "7", "10"], answer: 1,
         hint: "Mean binomial adalah n dikali p.",
-        why: ["0.3 adalah peluang tiap percobaan, bukan banyak sukses.", "Benar: np = 10 × 0.3 = 3.", "7 adalah n(1 − p), banyak gagal yang diharapkan.", "10 adalah banyak percobaan."],
+        why: ["0,3 adalah peluang tiap percobaan, bukan banyak sukses.", "Benar: np = 10 × 0,3 = 3.", "7 adalah n(1 − p), banyak gagal yang diharapkan.", "10 adalah banyak percobaan."],
       },
       ...dataPeluang.questions,
     ],
@@ -447,14 +447,14 @@ export const subjects: Subject[] = [
   {
     id: "physics",
     title: "Fisika",
-    blurb: "Dari gerak, gaya, fluida, gelombang, kalor sampai listrik, dengan model 3D yang bisa kamu atur sendiri.",
+    blurb: "Gerak, gaya, fluida, gelombang, kalor, dan listrik.",
     topics: [...fisika.topics],
     questions: [...fisika.questions],
   },
   {
     id: "chemistry",
     title: "Kimia",
-    blurb: "Dari atom, ikatan, dan mol sampai asam-basa, energi, laju reaksi, dan senyawa karbon.",
+    blurb: "Atom, mol, asam-basa, energi, dan senyawa karbon.",
     topics: kimia.topics,
     questions: kimia.questions,
   },
