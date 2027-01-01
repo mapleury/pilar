@@ -60,18 +60,15 @@ export function AdminSummaryCards({
   ];
 
   return (
-    <section aria-label="Ringkasan kelas dan navigasi admin" className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Ringkasan kelas dan navigasi admin" className="space-y-3">
+      <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
         {metrics.map((m) => (
-          <GlassCard key={m.label} className="rounded-2xl p-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-500">{m.label}</span>
-              <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${m.tone}`}>
-                {m.icon}
-              </span>
+          <GlassCard key={m.label} className="flex items-center gap-3">
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${m.tone}`}>{m.icon}</span>
+            <div className="min-w-0">
+              <p className="text-2xl font-extrabold leading-tight text-slate-900">{m.value}</p>
+              <p className="truncate text-xs font-semibold text-slate-600" title={m.note}>{m.label}</p>
             </div>
-            <p className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A]">{m.value}</p>
-            <p className="mt-1 text-xs text-[#64748B]">{m.note}</p>
           </GlassCard>
         ))}
       </div>
@@ -79,7 +76,7 @@ export function AdminSummaryCards({
       <div
         role="tablist"
         aria-label="Panel manajemen admin"
-        className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-white/90 p-1.5 shadow-sm"
+        className="inline-flex flex-wrap gap-1 rounded-full border border-slate-200 bg-white p-1"
       >
         {ADMIN_TABS.map((tab) => {
           const selected = activeTab === tab.id;
@@ -90,9 +87,9 @@ export function AdminSummaryCards({
               role="tab"
               aria-selected={selected}
               onClick={() => onTabChange(tab.id)}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5BDB] ${
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5BDB] ${
                 selected
-                  ? "bg-[#3B5BDB] text-white shadow-sm"
+                  ? "bg-slate-900 text-white"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >

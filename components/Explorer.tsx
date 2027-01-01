@@ -20,7 +20,10 @@ import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { analyticsService } from "@/src/services/analyticsService";
 
 import { Shell } from "./Shell";
-import { Lab, Other } from "./Pages";
+import { Other } from "./Pages";
+import { Lab } from "./LabPage";
+import { PracticeHub } from "./PracticeHub";
+import { TkaSim, TKA_KEY } from "./TkaSim";
 import { SubjectPage } from "./SubjectPage";
 import { DashboardHome } from "./dashboard/DashboardHome";
 import { defaultSettings, groups, loadSettings, saveSettings, type GroupId, type Settings } from "@/lib/groups";
@@ -74,7 +77,7 @@ export function Explorer() {
 
   // Each page is a URL hash, so the browser back button works.
   useEffect(() => {
-    const read = () => { setRoute(window.location.hash.slice(1) || "home"); window.scrollTo({ top: 0 }); };
+    const read = () => { if (sessionStorage.getItem(TKA_KEY) && window.location.hash !== "#tka") { window.location.hash = "tka"; return; } setRoute(window.location.hash.slice(1) || "home"); window.scrollTo({ top: 0 }); };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
@@ -143,7 +146,7 @@ export function Explorer() {
   const subject = sid && study ? subjectById(sid) : undefined;
   const back = () => go(`subject/${groups.find((g) => g.subjects.includes(subject!.id))!.id}`);
   const setTopic = (t: number) => go(`${page}/${sid}/${t}`);
-  const navRoute = page === "subject" ? route : page === "lab" ? "lab/math" : subject ? `subject/${groups.find((g) => g.subjects.includes(subject.id))!.id}` : page;
+  const navRoute = page === "subject" ? route : page === "lab" ? "lab/math" : page === "tka" ? "practice" : subject ? `subject/${groups.find((g) => g.subjects.includes(subject.id))!.id}` : page;
 
   return (
     <MotionConfig reducedMotion={settings.calm ? "always" : "user"}>
@@ -152,6 +155,8 @@ export function Explorer() {
           <motion.main key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
             {page === "home" ? <DashboardHome stats={stats} settings={settings} go={go} last={last} gamification={gamification} />
               : page === "subject" ? <SubjectPage group={group} go={go} visited={visited} last={last} />
+              : page === "practice" ? <PracticeHub best={best} go={go} />
+              : page === "tka" ? <TkaSim userKey={userKey} onExit={() => go("practice")} />
               : page === "lab" ? <Lab group={group} subject={sid} topic={topic} go={go} />
               : subject && page === "path" ? <StepLearn key={`${sid}-${topic}`} subject={subject} topic={topic} onTopic={setTopic} onBack={back} />
               : subject && page === "learn" ? <Workspace subject={subject} topic={topic} onTopic={setTopic} onBack={back} onQuiz={() => go(`quiz/${sid}`)} />

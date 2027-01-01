@@ -46,3 +46,7 @@ html[data-reduced-motion="true"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Dashboard look for the pages that opt in */
+.pilar-dash .glass-card { border-radius: 1.5rem; border-color: #e2e8f0; background: #fff; box-shadow: none; backdrop-filter: none; }
+.pilar-compact .glass-card { padding: 1.1rem; }

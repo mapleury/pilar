@@ -29,22 +29,22 @@ export function ResourceFilterBar({
   return (
     <section
       aria-label="Filter pustaka rumus dan video"
-      className="space-y-4 rounded-3xl border border-slate-200/90 bg-white/85 p-5 shadow-sm backdrop-blur-md"
+      className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
           aria-label="Jenis materi"
-          className="inline-flex rounded-2xl border border-slate-200 bg-slate-100/80 p-1"
+          className="inline-flex rounded-full border border-slate-200 bg-slate-100/80 p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "formulas"}
             onClick={() => onTabChange("formulas")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
               activeTab === "formulas"
-                ? "bg-[#3B5BDB] text-white shadow-sm"
+                ? "bg-slate-900 text-white"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -56,9 +56,9 @@ export function ResourceFilterBar({
             role="tab"
             aria-selected={activeTab === "videos"}
             onClick={() => onTabChange("videos")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
               activeTab === "videos"
-                ? "bg-[#3B5BDB] text-white shadow-sm"
+                ? "bg-slate-900 text-white"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -78,7 +78,7 @@ export function ResourceFilterBar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari rumus, topik, atau materi..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#3B5BDB] focus:outline-none focus:ring-4 focus:ring-[#3B5BDB]/15"
+            className="w-full rounded-full border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#3B5BDB] focus:outline-none focus:ring-4 focus:ring-[#3B5BDB]/15"
           />
         </div>
       </div>
@@ -100,7 +100,7 @@ export function ResourceFilterBar({
             type="button"
             onClick={onToggleOnlyBookmarked}
             aria-pressed={onlyBookmarked}
-            className={`inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5BDB] ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5BDB] ${
               onlyBookmarked
                 ? "border-[#F97316] bg-[#F97316]/10 text-[#EA580C]"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"

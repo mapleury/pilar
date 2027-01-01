@@ -27,7 +27,7 @@ export function FlameEdges() {
         const inward = s.drift * 16 * (1 - s.life * 0.5) + Math.sin(s.life * 9 + s.drift * 6) * 2;
         const x = s.right ? w - 2 - inward : 2 + inward;
         const size = (1 - s.life) * 4 + 1;
-        ctx.globalAlpha = 1 - s.life;
+        ctx.globalAlpha = (1 - s.life) * 0.75;
         ctx.fillStyle = s.drift > 0.75 ? "#3B5BDB" : s.drift > 0.4 ? "#FF9962" : "#F97316";
         ctx.fillRect(x - size / 2, h - s.life * h - size / 2, size, size);
       }

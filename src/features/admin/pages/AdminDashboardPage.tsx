@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Shell } from "@/components/Shell";
+import { Sparks } from "@/components/ui/Sparks";
 import { PageTransition } from "../../../components/ui/MotionPrimitives";
 import { useAuth } from "../../auth/context/AuthContext";
 import { AdminAccessNotice } from "../components/AdminAccessNotice";
@@ -23,7 +24,7 @@ export function AdminDashboardPage() {
 
   if (user?.role !== "admin") {
     return (
-      <div className="pilar-surface pilar-grid-bg min-h-screen">
+      <div className="pilar-surface pilar-dash pilar-compact min-h-screen">
         <Shell route="admin" go={handleShellGo}>
           <PageTransition>
             <main className="mx-auto max-w-4xl px-4 pb-24 pt-12 sm:px-6">
@@ -36,11 +37,12 @@ export function AdminDashboardPage() {
   }
 
   return (
-    <div className="pilar-surface pilar-grid-bg min-h-screen">
+    <div className="pilar-surface pilar-dash pilar-compact min-h-screen">
       <Shell route="admin" go={handleShellGo}>
+        <Sparks />
         <PageTransition>
-          <main className="mx-auto max-w-6xl space-y-6 px-4 pb-24 pt-6 sm:px-6">
-            <header className="space-y-1">
+          <main className="mx-auto relative max-w-6xl space-y-4 px-4 pb-24 pt-6 sm:px-6">
+            <header className="space-y-1 rounded-3xl border border-slate-200 bg-gradient-to-t from-blue-100 via-blue-50 to-white px-6 py-5">
               <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
                 Dasbor Admin
               </h1>

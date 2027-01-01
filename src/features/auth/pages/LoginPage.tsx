@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
-import { Button } from "../../../components/ui/Button";
+import GlassButton from "../../../../components/ui/glass-button";
 import { FormInput } from "../../../components/ui/FormInput";
 import type { SafeUser } from "../../../types/auth";
 import { validateEmail, validatePassword } from "../../../utils/validation";
@@ -108,9 +108,9 @@ export function LoginPage() {
           </Link>
         </div>
 
-        <Button type="submit" fullWidth size="lg" disabled={form.isSubmitting}>
+        <GlassButton type="submit" className="kuis-glass kuis-wide !max-w-none" contentClassName="text-center font-bold !tracking-normal" disabled={form.isSubmitting}>
           {form.isSubmitting ? "Memproses..." : "Masuk"}
-        </Button>
+        </GlassButton>
 
         <p className="pt-3 text-center text-sm text-slate-600">
           Belum punya akun?{" "}

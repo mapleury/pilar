@@ -12,7 +12,6 @@ import {
   getDaysUntilTka,
   profileService,
 } from "@/src/services/profileService";
-import { SubjectViz } from "./viz";
 import { Subjects, bestOf, percent, widgets, type Stats } from "./Dashboard";
 import { GamesHub } from "./games/GamesHub";
 import { RewardsPage } from "./RewardsPage";
@@ -177,23 +176,6 @@ export function Home({
   );
 }
 
-export function Lab({ group, subject, topic, go }: { group: GroupId; subject?: SubjectId; topic: number; go: Go }) {
-  const g = groups.find((x) => x.id === group)!;
-  const id = subject && g.subjects.includes(subject) ? subject : g.subjects[0];
-  const t = subjectById(id).topics[topic] ? topic : 0;
-  return (
-    <>
-      <Title>Lab 3D</Title>
-      <div className="mb-3 flex flex-wrap gap-2">{groups.map((x) => <button key={x.id} onClick={() => go(`lab/${x.id}`)} className={`${pill} ${x.id === group ? "!border-accent text-accent" : ""}`}>{x.title}</button>)}</div>
-      <select aria-label="Topik" value={`${id}/${t}`} onChange={(e) => go(`lab/${group}/${e.target.value}`)} className="mb-4 w-full rounded-xl border border-line bg-white p-2 text-sm sm:w-96">
-        {g.subjects.flatMap((s) => subjectById(s).topics.map((x, i) => <option key={`${s}/${i}`} value={`${s}/${i}`}>{subjectById(s).title}: {x.title}</option>))}
-      </select>
-      <SubjectViz subject={id} topic={t} />
-      <p className="mt-3 text-sm text-muted">{subjectById(id).topics[t].instructions}</p>
-    </>
-  );
-}
-
 const soon: Record<string, [string, string[]]> = {
   community: ["Komunitas", ["Forum diskusi", "Tanya jawab", "Kelompok belajar", "Tantangan mingguan", "Pencapaian bersama", "Papan peringkat"]],
   admin: ["Admin", ["Kelola siswa", "Kelola konten", "Kelola kuis", "Analitik performa", "Kelola papan peringkat"]],
@@ -225,11 +207,6 @@ export function Other({
   if (soon[page]) return <><Title>{soon[page][0]}</Title><Soon items={soon[page][1]} /></>;
   if (page === "stats") return <><Title>Statistik</Title><div className="mb-4"><Subjects stats={stats} go={go} /></div>{grid([w.accuracy, w.time, w.topics, w.next])}</>;
   if (page === "rewards") return <><Title>Hadiah & Pulau 3D</Title><RewardsPage gamification={gamification} userName={settings.name} calm={settings.calm} go={go} /></>;
-  if (page === "practice") return (
-    <><Title>Latihan</Title>
-      {grid([...groups.flatMap((g) => g.subjects).map((id) => <button key={id} onClick={() => go(`quiz/${id}`)} className="card text-left font-semibold">Kuis {subjectById(id).title}</button>), <div key="tka" className="card"><h2 className="font-semibold">Simulasi TKA berwaktu</h2><p className="text-sm text-muted">Segera hadir</p></div>])}
-    </>
-  );
   if (page === "library") return (
     <><Title>Rumus & video</Title><Soon items={["Video belajar"]} />
       <div className="mt-4">{grid(groups.flatMap((g) => g.subjects).flatMap((id) => subjectById(id).topics.map((t) => <div key={`${id}-${t.title}`} className="card"><h2 className="text-sm font-semibold">{t.title}</h2><ul className="mt-2 space-y-1 break-words font-mono text-xs">{t.formulas.map((f) => <li key={f}>{f}</li>)}</ul></div>)))}</div>

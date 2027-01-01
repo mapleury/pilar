@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, User } from "lucide-react";
-import { Button } from "../../../components/ui/Button";
+import GlassButton from "../../../../components/ui/glass-button";
 import { FormInput } from "../../../components/ui/FormInput";
 import { PasswordStrengthMeter } from "../../../components/ui/PasswordStrengthMeter";
 import {
@@ -149,9 +149,9 @@ export function RegisterPage() {
           )}
         </div>
 
-        <Button type="submit" fullWidth size="lg" disabled={form.isSubmitting}>
+        <GlassButton type="submit" className="kuis-glass kuis-wide !max-w-none" contentClassName="text-center font-bold !tracking-normal" disabled={form.isSubmitting}>
           {form.isSubmitting ? "Mendaftarkan..." : "Daftar Sekarang"}
-        </Button>
+        </GlassButton>
 
         <p className="pt-3 text-center text-sm text-slate-600">
           Sudah punya akun?{" "}

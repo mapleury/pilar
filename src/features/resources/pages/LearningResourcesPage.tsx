@@ -27,12 +27,13 @@ export function LearningResourcesPage() {
       : state.videos.length === 0;
 
   return (
-    <div className="pilar-surface pilar-grid-bg min-h-screen">
+    <div className="pilar-surface pilar-dash min-h-screen">
       <Shell route="library" go={handleShellGo}>
         <PageTransition>
           <main className="mx-auto max-w-6xl space-y-6 px-4 pb-24 pt-6 sm:px-6">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1">
+            <header className="relative flex min-h-[9rem] flex-wrap items-center justify-between gap-3 overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-t from-blue-100 via-blue-50 to-white p-5 sm:p-7">
+              <img src="/assets/banner.svg" alt="" aria-hidden className="pointer-events-none absolute -bottom-12 right-4 hidden h-56 opacity-90 md:block" />
+              <div className="relative max-w-md space-y-1">
                 <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
                   Rumus &amp; Video
                 </h1>
@@ -46,7 +47,7 @@ export function LearningResourcesPage() {
               {state.isAdmin && (
                 <Link
                   href="/admin?tab=content"
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-[#3B5BDB] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2F4AC2] sm:text-sm"
+                  className="inline-flex items-center gap-1.5 relative rounded-full bg-[#3B5BDB] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2F4AC2] sm:text-sm"
                 >
                   <Plus className="h-4 w-4" />
                   Tambah Rumus / Video

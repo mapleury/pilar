@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, LogOut } from "lucide-react";
 import { Shell } from "@/components/Shell";
+import { LogoutModal } from "@/components/LogoutModal";
+import { AVATAR_COLORS, useAvatarColor } from "@/components/avatar";
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { PageTransition } from "../../../components/ui/MotionPrimitives";
 import { useAuth } from "../../auth/context/AuthContext";
@@ -19,6 +21,8 @@ export function ProfileSettingsPage() {
   const state = useProfileSettings();
   const [navigatingBack, setNavigatingBack] = useState(false);
 
+  const [confirming, setConfirming] = useState(false);
+  const [avatar, setAvatar] = useAvatarColor(user?.id);
   const isAdmin = user?.role === "admin";
   const backPath = isAdmin ? "/admin" : "/dasbor";
   const backLabel = isAdmin ? "Kembali ke Panel Admin" : "Kembali ke Dasbor";
@@ -38,10 +42,10 @@ export function ProfileSettingsPage() {
   };
 
   return (
-    <div className="pilar-surface pilar-grid-bg min-h-screen">
+    <div className="pilar-surface pilar-dash min-h-screen">
       <Shell route="settings" go={handleShellGo}>
         <PageTransition>
-          <main className="mx-auto max-w-4xl space-y-6 px-4 pb-24 pt-6 sm:px-6">
+          <main className="mx-auto max-w-6xl space-y-5 px-4 pb-24 pt-6 sm:px-6">
             <header className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
                 <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
@@ -74,8 +78,34 @@ export function ProfileSettingsPage() {
               </div>
             )}
 
+            <div className="grid items-start gap-5 lg:grid-cols-[17rem_1fr]">
+              <aside className="space-y-4 lg:sticky lg:top-4">
+                <GlassCard className="p-5 text-center">
+                  <span className="mx-auto grid h-20 w-20 place-items-center rounded-full text-3xl font-extrabold text-white" style={{ background: avatar }}>
+                    {(state.fullName || "P").charAt(0).toUpperCase()}
+                  </span>
+                  <p className="mt-3 truncate font-bold text-slate-900">{state.fullName || "Pelajar"}</p>
+                  <p className="truncate text-xs text-slate-500">{user?.email}</p>
+                  <div role="radiogroup" aria-label="Warna profil" className="mt-4 flex justify-center gap-2">
+                    {AVATAR_COLORS.map((c, i) => (
+                      <button key={c} type="button" role="radio" aria-checked={avatar === c} aria-label={`Warna ${i + 1}`} onClick={() => setAvatar(c)} className={`h-6 w-6 rounded-full ${avatar === c ? "ring-2 ring-slate-900 ring-offset-2" : ""}`} style={{ background: c }} />
+                    ))}
+                  </div>
+                </GlassCard>
+                <GlassCard className="p-2">
+                  <nav aria-label="Bagian pengaturan" className="text-sm font-semibold text-slate-700">
+                    {[["akun", "Akun"], ...(isAdmin ? [] : [["pengingat", "Target & pengingat"]]), ["tampilan", "Tampilan"]].map(([id, label]) => (
+                      <a key={id} href={`#${id}`} className="block rounded-2xl px-3 py-2 hover:bg-slate-100">{label}</a>
+                    ))}
+                    <button type="button" onClick={() => setConfirming(true)} className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-rose-600 hover:bg-rose-50">
+                      <LogOut className="h-4 w-4" /> Keluar
+                    </button>
+                  </nav>
+                </GlassCard>
+              </aside>
+              <div className="min-w-0 space-y-5">
             {isAdmin ? (
-              <AdminAccountCard
+              <div id="akun" className="scroll-mt-4"><AdminAccountCard
                 fullName={state.fullName}
                 email={user?.email ?? "admin@pilar.id"}
                 institution={state.school}
@@ -83,10 +113,10 @@ export function ProfileSettingsPage() {
                 onNameChange={state.setFullName}
                 onInstitutionChange={state.setSchool}
                 onSave={() => void state.saveAdminIdentity()}
-              />
+              /></div>
             ) : (
-              <>
-                <AccountProfileCard
+              <div className="space-y-5">
+                <div id="akun" className="scroll-mt-4"><AccountProfileCard
                   fullName={state.fullName}
                   school={state.school}
                   grade={state.grade}
@@ -99,38 +129,24 @@ export function ProfileSettingsPage() {
                   onToggleTarget={state.toggleTarget}
                   onDifficultyChange={state.setDifficulty}
                   onSave={() => void state.saveAccountProfile()}
-                />
+                /></div>
 
-                <StudyReminderCard
+                <div id="pengingat" className="scroll-mt-4"><StudyReminderCard
                   settings={state.settings}
                   isSaving={state.isSaving}
                   onChange={state.setSettings}
                   onSave={() => void state.savePreferences()}
-                />
-              </>
+                /></div>
+              </div>
             )}
 
-            <AccessibilityCard
+            <div id="tampilan" className="scroll-mt-4"><AccessibilityCard
               accessibility={state.settings.accessibility}
               onUpdate={state.updateAccessibility}
-            />
-
-            <GlassCard className="flex flex-wrap items-center justify-between gap-4 border-rose-200/80 p-6">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Zona Akun</h2>
-                <p className="text-xs text-slate-500">
-                  Keluar dari sesi aktif pada perangkat ini.
-                </p>
+            /></div>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-              >
-                <LogOut className="h-4 w-4" />
-                Keluar dari Akun
-              </button>
-            </GlassCard>
+            </div>
+            <LogoutModal open={confirming} onCancel={() => setConfirming(false)} onConfirm={handleLogout} />
           </main>
         </PageTransition>
       </Shell>

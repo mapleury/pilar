@@ -65,12 +65,12 @@ export function SubjectPage({ group, go, visited, last }: Props) {
         <div aria-hidden className="absolute inset-0 -z-10" style={{ opacity: group === "physics" ? 1 : 0.8 }}>
           <PixelBlast key={group} color={color} pixelSize={4} speed={calm ? 0 : 0.5} enableRipples={!calm} transparent />
         </div>
-        <div className="pointer-events-none flex items-center justify-between gap-4 bg-gradient-to-r from-white via-white/60 to-transparent px-5 py-4 sm:px-8">
-          <div>
+        <div className="pointer-events-none relative flex items-center justify-between gap-4 bg-gradient-to-r from-white via-white/60 to-transparent px-5 py-4 sm:px-8 min-h-[9rem] sm:min-h-[11rem]">
+          <div className="relative z-10 max-w-[60%]">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{g.title}</h1>
             <p className="mt-2 text-base text-muted">Pilih topik dan lanjutkan belajarmu.</p>
           </div>
-          <motion.img src={art} alt="" className="h-20 shrink-0 sm:h-28" animate={calm ? undefined : { y: [0, -8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
+          <motion.img src={art} alt="" className="absolute -bottom-10 -right-6 h-48 max-w-none sm:-bottom-16 sm:right-2 sm:h-72" animate={calm ? undefined : { y: [0, -8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
         </div>
       </header>
 

@@ -9,6 +9,7 @@ import { Checkpoint } from "./Checkpoint";
 import { Flashcards } from "./Flashcards";
 import { MathLines } from "./MathText";
 import { SubjectViz } from "./viz";
+import { PageHeader, Tabs, panel } from "./PageKit";
 
 const cta = "btn-primary tour-ring relative rounded-full px-6 py-2.5 text-sm font-medium disabled:opacity-40 disabled:shadow-none disabled:[animation:none] disabled:before:hidden";
 const chipStyle: Record<Card["type"], string> = { concept: "bg-accent text-white", intuition: "bg-accent text-white", formula: "bg-accent text-white", try: "bg-sun text-ink", example: "bg-sun text-ink", trap: "bg-[#E5484D] text-white" };
@@ -32,7 +33,7 @@ function CardView({ card, subject, topic, onNext }: { card: Card; subject: Subje
   const canContinue = card.type !== "example" || shown >= exampleSteps.length;
 
   return (
-    <div className="glass rounded-3xl p-5 sm:p-8">
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${chipStyle[card.type]}`}>{card.label}</span>
       <h2 className="mt-4 text-2xl font-semibold tracking-tight">{card.title}</h2>
       {card.paragraph && <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-muted">{card.paragraph}</p>}
@@ -95,24 +96,18 @@ export function StepLearn({ subject, topic, onTopic, onBack }: { subject: Subjec
 
   return (
     <div className="mx-auto max-w-3xl">
-      <button onClick={onBack} className="text-sm text-muted hover:text-ink">← Semua materi</button>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">{subject.title}</h1>
+      <PageHeader title={subject.title} sub={subject.topics[topic].title} color={subject.id === "physics" ? "#F97316" : "#3B5BDB"}>
+        <button onClick={onBack} className="chip">← Semua materi</button>
+      </PageHeader>
+      <div className="mt-3"><Tabs label="Topik" value={String(topic)} items={subject.topics.map((t, i) => ({ id: String(i), label: t.title, note: `${percent(store[pathKey(subject.id, i)] ?? 0, buildSteps(t).length)}%` }))} onChange={(i) => onTopic(Number(i))} /></div>
 
-      <nav aria-label="Topik" className="no-scrollbar mt-5 flex gap-2 overflow-x-auto">
-        {subject.topics.map((t, i) => (
-          <button key={t.title} onClick={() => onTopic(i)} className={`shrink-0 rounded-2xl border px-4 py-2 text-left text-sm transition ${i === topic ? "border-accent bg-white font-medium" : "border-transparent bg-white/50 text-muted hover:text-ink"}`}>
-            {t.title}<span className="ml-2 text-xs text-accent">{percent(store[pathKey(subject.id, i)] ?? 0, buildSteps(t).length)}%</span>
-          </button>
-        ))}
-      </nav>
-
-      <div className="mt-6">
+      <div className={`${panel} mt-3 !py-4`}>
         <div className="flex items-center justify-between text-sm">
           <span className="font-medium">{percent(done, steps.length)}% selesai</span>
           <span className="text-muted">Langkah {Math.min(index + 1, steps.length)} dari {steps.length}</span>
         </div>
         <div role="progressbar" aria-valuenow={percent(done, steps.length)} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2.5 overflow-hidden rounded-full bg-soft">
-          <motion.div className="h-full rounded-full bg-gradient-to-r from-accent to-[#7B96F0]" initial={false} animate={{ width: `${percent(done, steps.length)}%` }} transition={{ duration: 0.5 }} />
+          <motion.div className="h-full rounded-full bg-gradient-to-r from-[#F97316] to-[#FFC4A3]" initial={false} animate={{ width: `${percent(done, steps.length)}%` }} transition={{ duration: 0.5 }} />
         </div>
         <div className="mt-3 flex gap-1.5" aria-hidden>
           {steps.map((s, i) => (
@@ -121,12 +116,12 @@ export function StepLearn({ subject, topic, onTopic, onBack }: { subject: Subjec
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <AnimatePresence mode="wait">
           <motion.div key={`${key}-${index}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
             {!step && <Completion hasNext={hasNextTopic} onNext={() => onTopic(topic + 1)} onRestart={() => setIndex(0)} onBack={onBack} />}
             {step?.kind === "card" && <CardView card={step.card} subject={subject} topic={topic} onNext={advance} />}
-            {step?.kind === "flash" && <div className="glass rounded-3xl p-5 sm:p-8"><Flashcards cards={flashcards} doneLabel="Lanjut ke titik cek akhir" onDone={advance} /></div>}
+            {step?.kind === "flash" && <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><Flashcards cards={flashcards} doneLabel="Lanjut ke titik cek akhir" onDone={advance} /></div>}
             {step?.kind === "check" && <Checkpoint topicQuestions={topicQuestions} subjectQuestions={subject.questions} size={step.size} final={step.final} alreadyPassed={index < done} onPass={advance} />}
           </motion.div>
         </AnimatePresence>

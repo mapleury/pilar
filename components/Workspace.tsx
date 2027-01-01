@@ -6,13 +6,14 @@ import { QuestionCard } from "./QuestionCard";
 import { motion } from "framer-motion";
 import GlassButton from "./ui/glass-button";
 import { SubjectViz } from "./viz";
+import { PageHeader, Tabs, panel } from "./PageKit";
 
 const btn = "rounded-full border border-line px-4 py-2 text-sm transition hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink";
 
 function WorkedExample({ example }: { example: { problem: string; steps: string[] } }) {
   const [shown, setShown] = useState(0);
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wider text-muted">Contoh soal</p>
       <p className="mt-2 text-sm font-medium">{example.problem}</p>
       <ol className="mt-3 space-y-2 text-sm">
@@ -31,7 +32,7 @@ function KnowledgeCheck({ subject, topic }: { subject: Subject; topic: number })
   const [i, setI] = useState(0);
   const q = pool[i % pool.length];
   return (
-    <div className="glass rounded-3xl p-5 sm:p-6">
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-xs font-medium uppercase tracking-wider text-muted">Cek pemahaman · {i % pool.length + 1} dari {pool.length}</p>
       </div>
@@ -44,19 +45,14 @@ export function Workspace({ subject, topic, onTopic, onBack, onQuiz }: { subject
   const t = subject.topics[topic];
   return (
     <div>
-      <button onClick={onBack} className="text-sm text-muted hover:text-ink">← Semua materi</button>
-      <h1 className="mt-3 text-4xl font-bold tracking-tight">{subject.title}</h1>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[210px_minmax(0,1fr)_320px]">
-        <nav data-tour="lesson-nav" aria-label="Topik" className="no-scrollbar flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
-          {subject.topics.map((x, i) => (
-            <button key={x.title} onClick={() => onTopic(i)} className={`shrink-0 rounded-2xl border px-4 py-3 text-left text-sm transition ${i === topic ? "border-accent bg-white font-medium" : "border-transparent bg-white/50 text-muted hover:text-ink"}`}>
-              <span className="text-xs text-accent">0{i + 1}</span><br />{x.title}
-            </button>
-          ))}
-        </nav>
-        <section data-tour="model" aria-label="Model 3D"><SubjectViz subject={subject.id} topic={topic} /></section>
-        <motion.aside key={topic} initial={{ opacity: 0, x: 32 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
-          <div>
+      <PageHeader title={subject.title} sub={`Topik ${topic + 1} dari ${subject.topics.length}: ${t.title}`} color={subject.id === "physics" ? "#F97316" : "#3B5BDB"}>
+        <button onClick={onBack} className="chip">← Semua materi</button>
+      </PageHeader>
+      <div data-tour="lesson-nav" className="mt-3"><Tabs label="Topik" value={String(topic)} items={subject.topics.map((x, i) => ({ id: String(i), label: x.title }))} onChange={(i) => onTopic(Number(i))} /></div>
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section data-tour="model" aria-label="Model 3D" className={`${panel} !p-3`}><SubjectViz subject={subject.id} topic={topic} /></section>
+        <motion.aside key={topic} initial={{ opacity: 0, x: 32 }} animate={{ opacity: 1, x: 0 }} className="space-y-3">
+          <div className={panel}>
             <h2 className="text-xl font-semibold tracking-tight">{t.title}</h2>
             <div className="mt-2 space-y-2 text-base leading-relaxed text-muted">
               <p>{t.explain[0]}</p>
@@ -68,7 +64,7 @@ export function Workspace({ subject, topic, onTopic, onBack, onQuiz }: { subject
               )}
             </div>
           </div>
-          <div className="glass rounded-2xl p-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-xs font-medium uppercase tracking-wider text-muted">Rumus</p>
             <ul className="mt-2 space-y-1 text-sm">{t.formulas.map((f) => <li key={f} className="font-mono text-[13px]">{f}</li>)}</ul>
           </div>
@@ -76,9 +72,9 @@ export function Workspace({ subject, topic, onTopic, onBack, onQuiz }: { subject
           <WorkedExample key={`${subject.id}-${topic}`} example={t.example} />
         </motion.aside>
       </div>
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <KnowledgeCheck subject={subject} topic={topic} />
-        <div className="glass flex flex-col gap-3 rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wider text-muted">Topik {topic + 1} dari {subject.topics.length}</p>
           <div className="flex gap-2">
             <button className={`${btn} flex-1`} disabled={topic === 0} onClick={() => onTopic(topic - 1)}>← Sebelumnya</button>

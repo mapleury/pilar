@@ -10,7 +10,6 @@ import {
   Atom,
   Award,
   BarChart3,
-  BookOpen,
   Box,
   Calculator,
   ClipboardCheck,
@@ -18,12 +17,15 @@ import {
   Gamepad2,
   Home,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   ShieldCheck,
   Users,
 } from "lucide-react";
 import { subjectById } from "@/lib/data";
 import { groups } from "@/lib/groups";
+import { LogoutModal } from "@/components/LogoutModal";
 import { FlameEdges } from "@/components/ui/FlameEdges";
 import { BrandLogo } from "@/src/components/ui/BrandLogo";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
@@ -36,53 +38,28 @@ interface NavItem {
 }
 
 const STUDENT_NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
-  { title: "", items: [{ id: "home", label: "Beranda" }] },
+  { title: "", items: [{ id: "home", label: "Beranda" }, { id: "community", label: "Komunitas" }] },
   {
     title: "Belajar",
     items: [
-      { id: "subject/math", label: "Matematika" },
+      { id: "subject/math", label: "MTK" },
       { id: "subject/physics", label: "Fisika" },
       { id: "subject/chemistry", label: "Kimia" },
       { id: "lab/math", label: "Lab 3D" },
       { id: "library", label: "Rumus & video" },
     ],
   },
-  {
-    title: "Latihan",
-    items: [
-      { id: "practice", label: "Kuis & TKA" },
-      { id: "games", label: "Game" },
-    ],
-  },
-  {
-    title: "Progres",
-    items: [
-      { id: "stats", label: "Statistik" },
-      { id: "rewards", label: "Hadiah" },
-    ],
-  },
-  {
-    title: "Lainnya",
-    items: [
-      { id: "community", label: "Komunitas" },
-      { id: "settings", label: "Pengaturan" },
-    ],
-  },
+  { title: "Latihan", items: [{ id: "practice", label: "Kuis & Simulasi" }, { id: "games", label: "Game" }] },
 ];
 
 const ADMIN_NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
-    title: "Panel Admin",
+    title: "",
     items: [
       { id: "admin", label: "Dasbor Admin" },
       { id: "community", label: "Komunitas" },
-      { id: "library", label: "Rumus & Video" },
-      { id: "settings", label: "Pengaturan Admin" },
+      { id: "library", label: "Rumus & video" },
     ],
-  },
-  {
-    title: "Pratinjau Pelajar",
-    items: [{ id: "home", label: "Lihat Dasbor Pelajar" }],
   },
 ];
 
@@ -99,8 +76,8 @@ const NAV_ICONS: Record<string, ReactNode> = {
   "subject/math": <Calculator className="h-4 w-4 shrink-0" />,
   "subject/physics": <Atom className="h-4 w-4 shrink-0" />,
   "subject/chemistry": <FlaskConical className="h-4 w-4 shrink-0" />,
-  "lab/math": <Box className="h-4 w-4 shrink-0" />,
-  library: <BookOpen className="h-4 w-4 shrink-0" />,
+  "lab/math": <Box className="h-4 w-4 shrink-0 text-[#3B5BDB]" />,
+  library: <Box className="h-4 w-4 shrink-0 text-[#3B5BDB]" />,
   practice: <ClipboardCheck className="h-4 w-4 shrink-0" />,
   games: <Gamepad2 className="h-4 w-4 shrink-0" />,
   stats: <BarChart3 className="h-4 w-4 shrink-0" />,
@@ -174,7 +151,18 @@ export function Shell({
     go(id);
   };
 
+  const [confirming, setConfirming] = useState(false);
+  const [folded, setFolded] = useState(false);
+  const [closed, setClosed] = useState<string[]>([]);
+  useEffect(() => setFolded(localStorage.getItem("pilar:sidebar") === "1"), []);
+  const toggleFold = () =>
+    setFolded((v) => {
+      localStorage.setItem("pilar:sidebar", v ? "0" : "1");
+      return !v;
+    });
+
   const handleLogout = async () => {
+    setConfirming(false);
     setOpen(false);
     await logout();
     router.push("/masuk");
@@ -194,14 +182,16 @@ export function Shell({
   const [hovered, setHovered] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>("subject/math");
 
-  const row = (id: string, label: string, icon: ReactNode, count?: number) => {
+  const row = (id: string, label: string, icon: ReactNode, count?: number, rail = false) => {
     const active = isActive(id);
     const href = resolveHref(id);
     const props = {
+      title: rail ? label : undefined,
+      "aria-label": rail ? label : undefined,
       "aria-current": active ? ("page" as const) : undefined,
       onPointerEnter: () => setHovered(id),
       onPointerLeave: () => setHovered(null),
-      className: `relative isolate flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+      className: `relative isolate flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border py-2.5 text-left text-sm transition ${rail ? "justify-center px-0" : "px-3"} ${
         active ? "border-slate-200 bg-white font-semibold text-slate-900 shadow-sm" : "border-transparent font-medium text-slate-600 hover:bg-white/70"
       }`,
     };
@@ -209,8 +199,8 @@ export function Shell({
       <>
         {(active || hovered === id) && <FlameEdges />}
         <span className="relative shrink-0">{icon}</span>
-        <span className="relative min-w-0 flex-1 truncate">{label}</span>
-        {count !== undefined && <span className="relative text-xs tabular-nums text-slate-500">{count}</span>}
+        {!rail && <span className="relative min-w-0 flex-1 truncate">{label}</span>}
+        {!rail && count !== undefined && <span className="relative text-xs tabular-nums text-slate-500">{count}</span>}
       </>
     );
     return href ? (
@@ -222,50 +212,57 @@ export function Shell({
 
   const folderIcon = (color: string) => <Folder className="h-4 w-4" fill={color} color={color} />;
 
-  const menu = (
-    <nav aria-label="Menu utama" className="space-y-4">
-      {navGroups.map((group) => (
-        <div key={group.title || "root"} className="space-y-0.5">
-          {group.title && <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wide text-slate-500">{group.title}</p>}
-          {group.items.map((item) => {
-            const folder = FOLDERS[item.id];
-            if (!folder) return <div key={item.id}>{row(item.id, item.label, NAV_ICONS[item.id])}</div>;
-            const isOpen = expanded === item.id;
-            return (
-              <div key={item.id}>
-                <div className="flex items-center gap-1">
-                  {folder.children.length ? (
-                    <button type="button" aria-label={`Buka folder ${item.label}`} aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : item.id)} className="grid h-8 w-6 shrink-0 place-items-center text-slate-500">
-                      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpen ? "" : "-rotate-90"}`} />
-                    </button>
-                  ) : (
-                    <span className="w-6 shrink-0" />
-                  )}
-                  {row(item.id, item.label, folderIcon(FOLDER_COLORS[item.id]), folder.count)}
-                </div>
-                {isOpen && folder.children.length > 0 && (
-                  <div className="ml-6 space-y-0.5 border-l border-slate-200 pl-3">
-                    {folder.children.map((c) => <div key={c.id}>{row(c.id, c.label, folderIcon("#B4C0EE"), c.count)}</div>)}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ))}
+  const footRow = "flex w-full items-center gap-3 rounded-xl py-2.5 text-sm font-medium transition";
 
-      {user && (
-        <div className="border-t border-slate-200/80 pt-3">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
-          >
+  const menu = (rail: boolean) => (
+    <nav aria-label="Menu utama" className="space-y-4">
+      {navGroups.map((group) => {
+        const shut = !rail && closed.includes(group.title);
+        return (
+          <div key={group.title || "root"} className={`space-y-0.5 ${rail && group.title ? "border-t border-slate-200 pt-3" : ""}`}>
+            {group.title && !rail && (
+              <button type="button" aria-expanded={!shut} onClick={() => setClosed((c) => (shut ? c.filter((t) => t !== group.title) : [...c, group.title]))} className="flex w-full items-center justify-between px-3 pb-1 text-sm font-bold text-slate-900">
+                {group.title}
+                <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${shut ? "-rotate-90" : ""}`} />
+              </button>
+            )}
+            {!shut && group.items.map((item) => {
+              const folder = FOLDERS[item.id];
+              if (!folder) return <div key={item.id}>{row(item.id, item.label, NAV_ICONS[item.id], undefined, rail)}</div>;
+              const isOpen = !rail && expanded === item.id;
+              return (
+                <div key={item.id}>
+                  <div className="flex items-center gap-1">
+                    {!rail && (folder.children.length ? (
+                      <button type="button" aria-label={`Buka folder ${item.label}`} aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : item.id)} className="grid h-8 w-6 shrink-0 place-items-center text-slate-500">
+                        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpen ? "" : "-rotate-90"}`} />
+                      </button>
+                    ) : (
+                      <span className="w-6 shrink-0" />
+                    ))}
+                    {row(item.id, item.label, folderIcon(FOLDER_COLORS[item.id]), folder.count, rail)}
+                  </div>
+                  {isOpen && folder.children.length > 0 && (
+                    <div className="ml-6 space-y-0.5 border-l border-slate-200 pl-3">
+                      {folder.children.map((c) => <div key={c.id}>{row(c.id, c.label, folderIcon("#B4C0EE"), c.count)}</div>)}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+
+      <div className="space-y-0.5 border-t border-slate-200 pt-3">
+        {row("settings", "Pengaturan", NAV_ICONS.settings, undefined, rail)}
+        {user && (
+          <button type="button" title={rail ? "Keluar" : undefined} aria-label="Keluar" onClick={() => setConfirming(true)} className={`${footRow} text-rose-600 hover:bg-rose-50 ${rail ? "justify-center" : "px-3"}`}>
             <LogOut className="h-4 w-4 shrink-0" />
-            Keluar
+            {!rail && "Keluar"}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </nav>
   );
 
@@ -273,12 +270,21 @@ export function Shell({
     <>
       <aside
         data-tour="nav"
-        className="fixed bottom-4 left-4 top-4 z-30 hidden w-60 overflow-y-auto rounded-3xl border border-slate-200 bg-[#F8F9FB] p-3 shadow-sm shadow-slate-900/[0.04] lg:block"
+        className={`fixed bottom-4 left-4 top-4 z-30 hidden overflow-y-auto rounded-3xl border border-slate-200 bg-[#F8F9FB] shadow-sm shadow-slate-900/[0.04] transition-[width] [direction:rtl] [scrollbar-width:thin] lg:block ${folded ? "w-[4.75rem]" : "w-64"}`}
       >
-        <button type="button" onClick={() => handleNav(brandTargetId)} className="mb-4 px-2 text-left">
-          {brandHeader}
-        </button>
-        {menu}
+        <div className="p-3 [direction:ltr]">
+        <div className={`mb-4 flex items-center gap-2 ${folded ? "justify-center" : "justify-between"}`}>
+          {!folded && (
+            <button type="button" onClick={() => handleNav(brandTargetId)} className="px-2 text-left">
+              {brandHeader}
+            </button>
+          )}
+          <button type="button" onClick={toggleFold} aria-label={folded ? "Lebarkan sidebar" : "Lipat sidebar"} aria-expanded={!folded} className="rounded-lg p-2 text-slate-500 hover:bg-white">
+            {folded ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
+        </div>
+        {menu(folded)}
+        </div>
       </aside>
       <header
         data-tour="nav"
@@ -297,9 +303,10 @@ export function Shell({
             {open ? "Tutup" : "Menu"}
           </button>
         </div>
-        {open && <div className="mt-3 max-h-[70dvh] overflow-y-auto overscroll-contain">{menu}</div>}
+        {open && <div className="mt-3 max-h-[70dvh] overflow-y-auto overscroll-contain">{menu(false)}</div>}
       </header>
-      <div className="lg:pl-[17rem]">{children}</div>
+      <div className={`transition-[padding] ${folded ? "lg:pl-[6.25rem]" : "lg:pl-[18rem]"}`}>{children}</div>
+      <LogoutModal open={confirming} onCancel={() => setConfirming(false)} onConfirm={handleLogout} />
       <FloatingCalculator />
     </>
   );

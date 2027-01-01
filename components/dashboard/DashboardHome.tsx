@@ -15,6 +15,7 @@ import { useDashboardMetrics } from "@/src/features/dashboard/hooks/useDashboard
 import { Cube3D, Flask3D, Folder } from "./Interactive3D";
 import { card, percent, use3DView } from "./shared";
 import { PixelWave } from "./PixelWave";
+import { useAvatarColor } from "../avatar";
 import { Home } from "../Pages";
 import { TodoNote } from "./TodoNote";
 
@@ -52,6 +53,7 @@ export function DashboardHome({ stats, settings, go, last, gamification }: Props
       return gamification.activeDays.includes(todayKey(d));
     }),
   };
+  const [avatar] = useAvatarColor(user?.id);
   const reduced = useReducedMotion();
   const calm = settings.calm || !!reduced;
   const [view3D, toggle3D] = use3DView();
@@ -107,7 +109,7 @@ export function DashboardHome({ stats, settings, go, last, gamification }: Props
           </span>
         </button>
         <span className="mr-2 grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white"><IconButton label="Notifikasi" onClick={() => setBell((v) => !v)}><Bell className="h-5 w-5" /></IconButton></span>
-        <Link href="/pengaturan" aria-label="Profil" className="grid h-10 w-10 place-items-center rounded-full bg-[#3B5BDB] font-bold text-white">
+        <Link href="/pengaturan" aria-label="Profil" className="grid h-10 w-10 place-items-center rounded-full font-bold text-white" style={{ background: avatar }}>
           {name.charAt(0).toUpperCase()}
         </Link>
         <AnimatePresence>
