@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Lock, Mail, User } from "lucide-react";
 import { Button } from "../../../components/ui/Button";
 import { FormInput } from "../../../components/ui/FormInput";
+import { PasswordStrengthMeter } from "../../../components/ui/PasswordStrengthMeter";
 import {
   getPasswordStrength,
   validateConfirmPassword,
@@ -116,23 +117,7 @@ export function RegisterPage() {
             onBlur={() => form.handleBlur("password")}
             error={form.errors.password}
           />
-          {strength && (
-            <div className="space-y-1">
-              <div className="grid grid-cols-3 gap-1.5">
-                {[1, 2, 3].map((step) => (
-                  <span
-                    key={step}
-                    className={`h-1.5 rounded-full transition ${
-                      step <= strength.score ? strength.barClass : "bg-slate-200"
-                    }`}
-                  />
-                ))}
-              </div>
-              <p className={`text-xs font-medium ${strength.textClass}`}>
-                Kekuatan kata sandi: {strength.label}
-              </p>
-            </div>
-          )}
+          <PasswordStrengthMeter strength={strength} />
         </div>
 
         <FormInput

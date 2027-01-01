@@ -12,6 +12,16 @@ export interface FormulaItem {
   expression: string;
   variables: string;
   note: string;
+  isCustom?: boolean;
+}
+
+export interface NewFormulaInput {
+  subject: SubjectKey;
+  topic: string;
+  title: string;
+  expression: string;
+  variables: string;
+  note?: string;
 }
 
 export interface VideoItem {
@@ -22,5 +32,16 @@ export interface VideoItem {
   channel: string;
   duration: string;
   youtubeId: string;
+  summary: string;
+  isCustom?: boolean;
+}
+
+export interface NewVideoInput {
+  subject: SubjectKey;
+  topic: string;
+  title: string;
+  channel: string;
+  duration: string;
+  youtubeUrlOrId: string;
   summary: string;
 }

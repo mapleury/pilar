@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FORMULAS_DATA, VIDEOS_DATA } from "../../../data/learningResourcesData";
 import { learningResourceService } from "../../../services/learningResourceService";
 import type {
   FormulaItem,
@@ -46,11 +45,14 @@ function filterVideos(
 export function useLearningResources() {
   const { user } = useAuth();
   const userKey = user?.id ?? "guest";
+  const isAdmin = user?.role === "admin";
 
   const [activeTab, setActiveTab] = useState<ResourceTab>("formulas");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSubject, setSelectedSubject] = useState<SubjectFilter>("Semua");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [allFormulas, setAllFormulas] = useState<FormulaItem[]>([]);
+  const [allVideos, setAllVideos] = useState<VideoItem[]>([]);
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [watchedIds, setWatchedIds] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -59,10 +61,14 @@ export function useLearningResources() {
   useEffect(() => {
     let active = true;
     Promise.all([
+      learningResourceService.getAllFormulas(),
+      learningResourceService.getAllVideos(),
       learningResourceService.getBookmarkedFormulaIds(userKey),
       learningResourceService.getWatchedVideoIds(userKey),
-    ]).then(([bookmarks, watched]) => {
+    ]).then(([loadedFormulas, loadedVideos, bookmarks, watched]) => {
       if (!active) return;
+      setAllFormulas(loadedFormulas);
+      setAllVideos(loadedVideos);
       setBookmarkedIds(bookmarks);
       setWatchedIds(watched);
     });
@@ -97,17 +103,28 @@ export function useLearningResources() {
     setOnlyBookmarked(false);
   };
 
+  const removeCustomFormula = async (id: string) => {
+    if (!isAdmin) return;
+    setAllFormulas(await learningResourceService.deleteCustomFormula(id));
+  };
+
+  const removeCustomVideo = async (id: string) => {
+    if (!isAdmin) return;
+    setAllVideos(await learningResourceService.deleteCustomVideo(id));
+  };
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const formulas = filterFormulas(
-    FORMULAS_DATA,
+    allFormulas,
     selectedSubject,
     normalizedQuery,
     onlyBookmarked,
     bookmarkedIds
   );
-  const videos = filterVideos(VIDEOS_DATA, selectedSubject, normalizedQuery);
+  const videos = filterVideos(allVideos, selectedSubject, normalizedQuery);
 
   return {
+    isAdmin,
     activeTab,
     searchQuery,
     selectedSubject,
@@ -126,6 +143,8 @@ export function useLearningResources() {
     toggleBookmark,
     toggleWatched,
     copyFormula,
+    removeCustomFormula,
+    removeCustomVideo,
     resetFilters,
   };
 }

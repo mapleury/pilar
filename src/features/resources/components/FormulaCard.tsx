@@ -1,4 +1,4 @@
-import { Bookmark, Check, Copy } from "lucide-react";
+import { Bookmark, Check, Copy, Trash2 } from "lucide-react";
 import { Badge } from "../../../components/ui/Badge";
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { SUBJECT_BADGE_TONE } from "../../../data/learningResourcesData";
@@ -8,16 +8,20 @@ interface FormulaCardProps {
   formula: FormulaItem;
   isBookmarked: boolean;
   isCopied: boolean;
+  canDelete?: boolean;
   onCopy: () => void;
   onToggleBookmark: () => void;
+  onDelete?: () => void;
 }
 
 export function FormulaCard({
   formula,
   isBookmarked,
   isCopied,
+  canDelete = false,
   onCopy,
   onToggleBookmark,
+  onDelete,
 }: FormulaCardProps) {
   return (
     <article>
@@ -31,6 +35,7 @@ export function FormulaCard({
               <span className="text-xs font-medium text-slate-500">
                 {formula.topic}
               </span>
+              {formula.isCustom && <Badge tone="orange">Admin</Badge>}
             </div>
             <button
               type="button"
@@ -67,7 +72,7 @@ export function FormulaCard({
           </p>
         </div>
 
-        <div className="mt-4 border-t border-slate-100 pt-3">
+        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
           <button
             type="button"
             onClick={onCopy}
@@ -85,6 +90,18 @@ export function FormulaCard({
               </>
             )}
           </button>
+
+          {canDelete && onDelete && (
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label={`Hapus rumus kustom ${formula.title}`}
+              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Hapus
+            </button>
+          )}
         </div>
       </GlassCard>
     </article>

@@ -24,7 +24,7 @@ export function AuthSplitLayout({
   return (
     <main className="pilar-surface pilar-grid-bg flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
       <PageTransition className="w-full max-w-5xl">
-        <GlassCard className="grid w-full overflow-hidden lg:grid-cols-12">
+        <GlassCard className="grid w-full overflow-hidden rounded-3xl lg:grid-cols-12">
         <section className="hidden flex-col justify-between border-r border-slate-200/80 bg-slate-50/70 p-10 lg:col-span-5 lg:flex">
           <Link
             href="/"

@@ -95,6 +95,30 @@ export function useProfileSettings() {
     setStatusMessage("Pengaturan target TKA & pengingat berhasil disimpan.");
   };
 
+  const saveAdminIdentity = async () => {
+    if (!fullName.trim()) {
+      setStatusMessage("Nama admin tidak boleh kosong.");
+      return;
+    }
+    setIsSaving(true);
+    setStatusMessage(null);
+    const result = await updateUserProfile({
+      fullName: fullName.trim(),
+      profile: {
+        school: school.trim() || "Tim Akademik Pilar",
+        grade,
+        targets,
+        difficulty,
+      },
+    });
+    setIsSaving(false);
+    setStatusMessage(
+      result.success
+        ? "Identitas Admin berhasil disimpan."
+        : result.error ?? "Gagal menyimpan identitas."
+    );
+  };
+
   return {
     fullName,
     school,
@@ -112,6 +136,7 @@ export function useProfileSettings() {
     setSettings,
     updateAccessibility,
     saveAccountProfile,
+    saveAdminIdentity,
     savePreferences,
   };
 }

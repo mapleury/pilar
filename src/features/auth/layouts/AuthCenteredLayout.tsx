@@ -24,7 +24,7 @@ export function AuthCenteredLayout({
         </Link>
       </div>
       <PageTransition className={`w-full ${maxWidthClass}`}>
-        <GlassCard className="w-full p-7 sm:p-9">
+        <GlassCard className="w-full rounded-3xl p-7 sm:p-9">
           {children}
         </GlassCard>
       </PageTransition>

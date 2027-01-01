@@ -20,8 +20,8 @@
 }
 
 .pilar-grid-bg {
-  background-image: radial-gradient(rgba(59, 91, 219, 0.08) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-image: radial-gradient(rgba(59, 91, 219, 0.085) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 html[data-font-scale="large"] {

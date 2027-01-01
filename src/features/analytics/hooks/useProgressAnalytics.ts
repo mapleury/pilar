@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adminService } from "../../../services/adminService";
 import { analyticsService } from "../../../services/analyticsService";
+import { METRICS_UPDATED_EVENT } from "../../../services/missionService";
+import type { AdminQuizPackage } from "../../../types/admin";
 import type { HistoryEntry } from "../../../types/analytics";
 import type { SubjectFilter } from "../../../types/resources";
 import {
@@ -15,15 +18,26 @@ export function useProgressAnalytics() {
   const { user } = useAuth();
   const userKey = user?.id ?? "guest";
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [activeQuizzes, setActiveQuizzes] = useState<AdminQuizPackage[]>([]);
   const [selectedSubject, setSelectedSubject] = useState<SubjectFilter>("Semua");
 
   useEffect(() => {
     let active = true;
-    analyticsService.getLearningHistory(userKey).then((entries) => {
-      if (active) setHistory(entries);
-    });
+    const load = () => {
+      Promise.all([
+        analyticsService.getLearningHistory(userKey),
+        adminService.getQuizPackages(),
+      ]).then(([entries, quizzes]) => {
+        if (!active) return;
+        setHistory(entries);
+        setActiveQuizzes(quizzes.filter((q) => q.status === "Aktif"));
+      });
+    };
+    load();
+    window.addEventListener(METRICS_UPDATED_EVENT, load);
     return () => {
       active = false;
+      window.removeEventListener(METRICS_UPDATED_EVENT, load);
     };
   }, [userKey]);
 
@@ -39,6 +53,7 @@ export function useProgressAnalytics() {
     overall,
     subjectMastery,
     weakTopics,
+    activeQuizzes,
     filteredHistory,
     selectedSubject,
     setSelectedSubject,

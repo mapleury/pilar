@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
 import { Button } from "../../../components/ui/Button";
 import { FormInput } from "../../../components/ui/FormInput";
+import type { SafeUser } from "../../../types/auth";
 import { validateEmail, validatePassword } from "../../../utils/validation";
 import { useAuth } from "../context/AuthContext";
 import { useAuthForm } from "../hooks/useAuthForm";
@@ -15,6 +17,11 @@ type LoginValues = {
   password: string;
   rememberMe: boolean;
 };
+
+function resolvePostLoginPath(account: SafeUser): string {
+  if (account.role === "admin") return "/admin";
+  return account.onboardingCompleted ? "/dasbor" : "/pengaturan-awal";
+}
 
 function validateLogin(values: LoginValues) {
   const errors: Partial<Record<keyof LoginValues, string>> = {};
@@ -27,7 +34,13 @@ function validateLogin(values: LoginValues) {
 
 export function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { user, isLoading, login } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.replace(resolvePostLoginPath(user));
+    }
+  }, [isLoading, user, router]);
 
   const form = useAuthForm<LoginValues>({
     initialValues: { email: "", password: "", rememberMe: true },
@@ -37,7 +50,7 @@ export function LoginPage() {
       if (!result.success || !result.data) {
         return result.error ?? "Gagal masuk. Silakan coba lagi.";
       }
-      router.push(result.data.onboardingCompleted ? "/dasbor" : "/pengaturan-awal");
+      router.push(resolvePostLoginPath(result.data));
       return null;
     },
   });

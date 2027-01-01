@@ -1,9 +1,9 @@
 import { subjectById, type SubjectId } from "@/lib/data";
 import { loadProgress } from "@/lib/storage";
 import { SEED_LEARNING_HISTORY } from "../data/analyticsSeedData";
-import { VIDEOS_DATA } from "../data/learningResourcesData";
 import type { HistoryEntry } from "../types/analytics";
-import type { SubjectKey } from "../types/resources";
+import type { SubjectKey, VideoItem } from "../types/resources";
+import { authService } from "./authService";
 import { learningResourceService } from "./learningResourceService";
 import { METRICS_UPDATED_EVENT } from "./missionService";
 
@@ -80,10 +80,42 @@ function extractExplorerQuizEntries(userKey: string): HistoryEntry[] {
   });
 }
 
-function extractWatchedVideoEntries(watchedIds: string[]): HistoryEntry[] {
+function extractVisitedModuleEntries(userKey: string): HistoryEntry[] {
+  if (!isBrowser()) return [];
+  const saved = loadProgress(userKey);
+  if (!saved?.visited?.length) return [];
   const today = getTodayIso();
-  return VIDEOS_DATA.filter((video) => watchedIds.includes(video.id)).map(
-    (video) => ({
+  return saved.visited.flatMap((key) => {
+    const splitAt = key.lastIndexOf("-");
+    if (splitAt === -1) return [];
+    const sid = key.slice(0, splitAt) as SubjectId;
+    const topicIdx = Number(key.slice(splitAt + 1));
+    const subject = SUBJECT_ID_TO_KEY[sid];
+    if (!subject || !Number.isInteger(topicIdx)) return [];
+    const topic = subjectById(sid).topics[topicIdx];
+    if (!topic) return [];
+    return [
+      {
+        id: `live-visit-${key}`,
+        date: today,
+        subject,
+        topic: `Modul 3D: ${topic.title}`,
+        activityType: "Latihan",
+        durationMinutes: 15,
+        accuracy: 100,
+      },
+    ];
+  });
+}
+
+function extractWatchedVideoEntries(
+  allVideos: VideoItem[],
+  watchedIds: string[]
+): HistoryEntry[] {
+  const today = getTodayIso();
+  return allVideos
+    .filter((video) => watchedIds.includes(video.id))
+    .map((video) => ({
       id: `live-video-${video.id}`,
       date: today,
       subject: video.subject,
@@ -91,21 +123,24 @@ function extractWatchedVideoEntries(watchedIds: string[]): HistoryEntry[] {
       activityType: "Latihan",
       durationMinutes: 12,
       accuracy: 85,
-    })
-  );
+    }));
 }
 
 export const analyticsService = {
   async getLearningHistory(userKey: string): Promise<HistoryEntry[]> {
     const baseHistory = readStoredHistory(userKey);
-    const watchedIds = await learningResourceService.getWatchedVideoIds(userKey);
-    const liveVideos = extractWatchedVideoEntries(watchedIds);
+    const [allVideos, watchedIds] = await Promise.all([
+      learningResourceService.getAllVideos(),
+      learningResourceService.getWatchedVideoIds(userKey),
+    ]);
+    const liveVideos = extractWatchedVideoEntries(allVideos, watchedIds);
+    const liveVisits = extractVisitedModuleEntries(userKey);
     const recordedIds = new Set(baseHistory.map((item) => item.id));
     const liveQuizzes = extractExplorerQuizEntries(userKey).filter(
       (item) => !recordedIds.has(item.id)
     );
-    return [...liveQuizzes, ...liveVideos, ...baseHistory].sort((a, b) =>
-      b.date.localeCompare(a.date)
+    return [...liveQuizzes, ...liveVisits, ...liveVideos, ...baseHistory].sort(
+      (a, b) => b.date.localeCompare(a.date)
     );
   },
 
@@ -132,5 +167,15 @@ export const analyticsService = {
     if (isBrowser()) {
       window.dispatchEvent(new Event(METRICS_UPDATED_EVENT));
     }
+  },
+
+  async getClassAggregateHistory(): Promise<HistoryEntry[]> {
+    const users = await authService.getAllUsers();
+    const students = users.filter((u) => u.role === "student");
+    const histories = await Promise.all(
+      students.map((student) => analyticsService.getLearningHistory(student.id))
+    );
+    const merged = histories.flat();
+    return merged.length > 0 ? merged : SEED_LEARNING_HISTORY;
   },
 };

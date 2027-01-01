@@ -75,10 +75,10 @@ export function Navbar() {
                 Keluar
               </button>
               <Link
-                href="/dasbor"
+                href={user.role === "admin" ? "/admin" : "/dasbor"}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#3B5BDB] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2F4AC2]"
               >
-                Dasbor
+                {user.role === "admin" ? "Panel Admin" : "Dasbor"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </>
@@ -129,11 +129,11 @@ export function Navbar() {
           </ul>
           <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
             <Link
-              href={user ? "/dasbor" : "/masuk"}
+              href={user ? (user.role === "admin" ? "/admin" : "/dasbor") : "/masuk"}
               onClick={() => setMobileOpen(false)}
               className="rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-700"
             >
-              {user ? "Buka Dashboard" : "Masuk"}
+              {user ? (user.role === "admin" ? "Buka Panel Admin" : "Buka Dasbor") : "Masuk"}
             </Link>
             {!user && (
               <Link

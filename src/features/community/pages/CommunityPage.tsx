@@ -22,15 +22,15 @@ export function CommunityPage() {
     state.activeChannel.category === "admin-only" ? Megaphone : Hash;
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC]">
+    <div className="pilar-surface pilar-grid-bg min-h-screen">
       <Shell route="community" go={handleShellGo}>
         <PageTransition>
-          <main className="mx-auto max-w-6xl space-y-5 px-4 pb-16 pt-6 sm:px-6">
+          <main className="mx-auto max-w-6xl space-y-5 px-4 pb-24 pt-6 sm:px-6">
           <header className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
               Komunitas Pilar
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[#64748B]">
               Ikuti pengumuman resmi, tantangan mingguan, dan diskusi soal STEM bersama pelajar lain.
             </p>
           </header>

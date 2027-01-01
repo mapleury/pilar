@@ -1,5 +1,6 @@
 import { Badge } from "../../../components/ui/Badge";
 import { GlassCard } from "../../../components/ui/GlassCard";
+import { SubjectAccuracyChart } from "../../../components/ui/SubjectAccuracyChart";
 import { SUBJECT_BADGE_TONE } from "../../../data/learningResourcesData";
 import type { SubjectMastery } from "../../../types/analytics";
 import type { SubjectKey } from "../../../types/resources";
@@ -54,6 +55,8 @@ export function SubjectMasterySection({ items }: SubjectMasterySectionProps) {
           </article>
         ))}
       </div>
+
+      <SubjectAccuracyChart items={items} />
     </section>
   );
 }

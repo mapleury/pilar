@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Atom,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/src/components/ui/BrandLogo";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
+import { FloatingCalculator } from "@/src/features/calculator/components/FloatingCalculator";
 
 interface NavItem {
   id: string;
@@ -28,7 +30,7 @@ interface NavItem {
   soon?: boolean;
 }
 
-const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
+const STUDENT_NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   { title: "", items: [{ id: "home", label: "Beranda" }] },
   {
     title: "Belajar",
@@ -44,7 +46,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: "Latihan",
     items: [
       { id: "practice", label: "Kuis & TKA" },
-      { id: "games", label: "Game", soon: true },
+      { id: "games", label: "Game" },
     ],
   },
   {
@@ -58,11 +60,34 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: "Lainnya",
     items: [
       { id: "community", label: "Komunitas" },
-      { id: "admin", label: "Admin", soon: true },
       { id: "settings", label: "Pengaturan" },
     ],
   },
 ];
+
+const ADMIN_NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
+  {
+    title: "Panel Admin",
+    items: [
+      { id: "admin", label: "Dasbor Admin" },
+      { id: "community", label: "Komunitas" },
+      { id: "library", label: "Rumus & Video" },
+      { id: "settings", label: "Pengaturan Admin" },
+    ],
+  },
+  {
+    title: "Pratinjau Pelajar",
+    items: [{ id: "home", label: "Lihat Dasbor Pelajar" }],
+  },
+];
+
+const PAGE_ROUTES: Record<string, string> = {
+  settings: "/pengaturan",
+  library: "/rumus-video",
+  community: "/komunitas",
+  stats: "/riwayat",
+  admin: "/admin",
+};
 
 const NAV_ICONS: Record<string, ReactNode> = {
   home: <Home className="h-4 w-4 shrink-0" />,
@@ -90,38 +115,45 @@ export function Shell({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const navGroups = isAdmin ? ADMIN_NAV_GROUPS : STUDENT_NAV_GROUPS;
+  const brandTargetId = isAdmin ? "admin" : "home";
+
+  useEffect(() => {
+    setPendingId(null);
+  }, [pathname, route]);
+
+  useEffect(() => {
+    ["/dasbor", ...Object.values(PAGE_ROUTES)].forEach((href) => {
+      router.prefetch(href);
+    });
+  }, [router]);
 
   const isActive = (id: string) => {
-    if (pathname === "/pengaturan") return id === "settings";
-    if (pathname === "/rumus-video") return id === "library";
-    if (pathname === "/komunitas") return id === "community";
-    if (pathname === "/riwayat") return id === "stats";
+    if (pendingId) return pendingId === id;
+    const mappedPath = PAGE_ROUTES[id];
+    if (mappedPath) return pathname === mappedPath;
     return pathname === "/dasbor" && route === id;
+  };
+
+  const resolveHref = (id: string): string | null => {
+    if (PAGE_ROUTES[id]) return PAGE_ROUTES[id];
+    if (pathname !== "/dasbor") {
+      return id === "home" ? "/dasbor" : `/dasbor#${id}`;
+    }
+    return null;
   };
 
   const handleNav = (id: string) => {
     setOpen(false);
-    if (id === "settings") {
-      router.push("/pengaturan");
-      return;
-    }
-    if (id === "library") {
-      router.push("/rumus-video");
-      return;
-    }
-    if (id === "community") {
-      router.push("/komunitas");
-      return;
-    }
-    if (id === "stats") {
-      router.push("/riwayat");
-      return;
-    }
-    if (pathname !== "/dasbor") {
-      router.push(id === "home" ? "/dasbor" : `/dasbor#${id}`);
+    const targetHref = resolveHref(id);
+    if (targetHref) {
+      setPendingId(id);
+      router.push(targetHref);
       return;
     }
     go(id);
@@ -133,9 +165,20 @@ export function Shell({
     router.push("/masuk");
   };
 
+  const brandHeader = (
+    <span className="inline-flex items-center gap-2">
+      <BrandLogo size="sm" />
+      {isAdmin && (
+        <span className="rounded-full border border-[#F97316]/25 bg-[#F97316]/10 px-2 py-0.5 text-[10px] font-bold text-[#EA580C]">
+          Mode Admin
+        </span>
+      )}
+    </span>
+  );
+
   const menu = (
     <nav aria-label="Menu utama" className="space-y-3.5">
-      {NAV_GROUPS.map((group) => (
+      {navGroups.map((group) => (
         <div key={group.title || "root"} className="space-y-0.5">
           {group.title && (
             <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -144,18 +187,14 @@ export function Shell({
           )}
           {group.items.map((item) => {
             const active = isActive(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                aria-current={active ? "page" : undefined}
-                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
-                  active
-                    ? "bg-[#3B5BDB] text-white shadow-sm shadow-[#3B5BDB]/20"
-                    : "text-slate-700 hover:bg-slate-100/90 hover:text-slate-900"
-                }`}
-              >
+            const href = resolveHref(item.id);
+            const itemClass = `flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
+              active
+                ? "bg-[#3B5BDB] text-white shadow-sm shadow-[#3B5BDB]/20"
+                : "text-slate-700 hover:bg-slate-100/90 hover:text-slate-900"
+            }`;
+            const inner = (
+              <>
                 <span className="flex items-center gap-2.5 truncate">
                   {NAV_ICONS[item.id]}
                   <span className="truncate">{item.label}</span>
@@ -165,6 +204,31 @@ export function Shell({
                     Segera
                   </span>
                 )}
+              </>
+            );
+            if (href) {
+              return (
+                <Link
+                  key={item.id}
+                  href={href}
+                  prefetch
+                  onClick={() => { setOpen(false); setPendingId(item.id); }}
+                  aria-current={active ? "page" : undefined}
+                  className={itemClass}
+                >
+                  {inner}
+                </Link>
+              );
+            }
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNav(item.id)}
+                aria-current={active ? "page" : undefined}
+                className={itemClass}
+              >
+                {inner}
               </button>
             );
           })}
@@ -192,8 +256,8 @@ export function Shell({
         data-tour="nav"
         className="fixed bottom-4 left-4 top-4 z-30 hidden w-60 overflow-y-auto rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-sm shadow-slate-900/[0.04] lg:block"
       >
-        <button type="button" onClick={() => handleNav("home")} className="mb-4 px-2">
-          <BrandLogo size="sm" />
+        <button type="button" onClick={() => handleNav(brandTargetId)} className="mb-4 px-2 text-left">
+          {brandHeader}
         </button>
         {menu}
       </aside>
@@ -202,8 +266,8 @@ export function Shell({
         className="sticky top-3 z-30 mx-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-sm lg:hidden"
       >
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => handleNav("home")}>
-            <BrandLogo size="sm" />
+          <button type="button" onClick={() => handleNav(brandTargetId)} className="text-left">
+            {brandHeader}
           </button>
           <button
             type="button"
@@ -217,6 +281,7 @@ export function Shell({
         {open && <div className="mt-3 max-h-[70vh] overflow-y-auto">{menu}</div>}
       </header>
       <div className="lg:pl-[17rem]">{children}</div>
+      <FloatingCalculator />
     </>
   );
 }
