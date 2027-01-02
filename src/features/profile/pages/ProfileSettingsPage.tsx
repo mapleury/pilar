@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, LogOut } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { LogoutModal } from "@/components/LogoutModal";
-import { AVATAR_COLORS, useAvatarColor } from "@/components/avatar";
-import { GlassCard } from "../../../components/ui/GlassCard";
+import { useAvatarColor } from "@/components/avatar";
 import { PageTransition } from "../../../components/ui/MotionPrimitives";
 import { useAuth } from "../../auth/context/AuthContext";
 import { AccessibilityCard } from "../components/AccessibilityCard";
 import { AccountProfileCard } from "../components/AccountProfileCard";
 import { AdminAccountCard } from "../components/AdminAccountCard";
+import { ProfileSidebarNav } from "../components/ProfileSidebarNav";
 import { StudyReminderCard } from "../components/StudyReminderCard";
 import { useProfileSettings } from "../hooks/useProfileSettings";
 
@@ -79,30 +79,14 @@ export function ProfileSettingsPage() {
             )}
 
             <div className="grid items-start gap-5 lg:grid-cols-[17rem_1fr]">
-              <aside className="space-y-4 lg:sticky lg:top-4">
-                <GlassCard className="p-5 text-center">
-                  <span className="mx-auto grid h-20 w-20 place-items-center rounded-full text-3xl font-extrabold text-white" style={{ background: avatar }}>
-                    {(state.fullName || "P").charAt(0).toUpperCase()}
-                  </span>
-                  <p className="mt-3 truncate font-bold text-slate-900">{state.fullName || "Pelajar"}</p>
-                  <p className="truncate text-xs text-slate-500">{user?.email}</p>
-                  <div role="radiogroup" aria-label="Warna profil" className="mt-4 flex justify-center gap-2">
-                    {AVATAR_COLORS.map((c, i) => (
-                      <button key={c} type="button" role="radio" aria-checked={avatar === c} aria-label={`Warna ${i + 1}`} onClick={() => setAvatar(c)} className={`h-6 w-6 rounded-full ${avatar === c ? "ring-2 ring-slate-900 ring-offset-2" : ""}`} style={{ background: c }} />
-                    ))}
-                  </div>
-                </GlassCard>
-                <GlassCard className="p-2">
-                  <nav aria-label="Bagian pengaturan" className="text-sm font-semibold text-slate-700">
-                    {[["akun", "Akun"], ...(isAdmin ? [] : [["pengingat", "Target & pengingat"]]), ["tampilan", "Tampilan"]].map(([id, label]) => (
-                      <a key={id} href={`#${id}`} className="block rounded-2xl px-3 py-2 hover:bg-slate-100">{label}</a>
-                    ))}
-                    <button type="button" onClick={() => setConfirming(true)} className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-rose-600 hover:bg-rose-50">
-                      <LogOut className="h-4 w-4" /> Keluar
-                    </button>
-                  </nav>
-                </GlassCard>
-              </aside>
+              <ProfileSidebarNav
+                fullName={state.fullName}
+                email={user?.email ?? ""}
+                avatar={avatar}
+                isAdmin={isAdmin}
+                onSelectAvatar={setAvatar}
+                onRequestLogout={() => setConfirming(true)}
+              />
               <div className="min-w-0 space-y-5">
             {isAdmin ? (
               <div id="akun" className="scroll-mt-4"><AdminAccountCard

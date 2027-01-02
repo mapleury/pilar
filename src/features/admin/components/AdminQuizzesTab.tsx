@@ -24,19 +24,24 @@ export function AdminQuizzesTab({ quizzes, onAddQuiz, onToggleStatus, onDeleteQu
   const [form, setForm] = useState<NewQuizPackageInput>({ title: "", subject: "Matematika", difficulty: "Menengah", questionCount: 15, durationMinutes: 30 });
   const [formErr, setFormErr] = useState<string | null>(null);
 
+  const updateField = <K extends keyof NewQuizPackageInput>(key: K, value: NewQuizPackageInput[K]) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (formErr) setFormErr(null);
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.title.trim()) {
       setFormErr("Judul paket kuis wajib diisi.");
       return;
     }
-    if (form.questionCount < 1 || form.durationMinutes < 1) {
-      setFormErr("Jumlah soal dan durasi harus minimal 1.");
+    if (!Number.isFinite(form.questionCount) || form.questionCount < 1 || !Number.isFinite(form.durationMinutes) || form.durationMinutes < 1) {
+      setFormErr("Jumlah soal dan durasi harus berupa angka minimal 1.");
       return;
     }
     setFormErr(null);
     await onAddQuiz(form);
-    setForm({ ...form, title: "" });
+    setForm((prev) => ({ ...prev, title: "" }));
   };
 
   const inputCls = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-[#3B5BDB] focus:outline-none";
@@ -47,16 +52,16 @@ export function AdminQuizzesTab({ quizzes, onAddQuiz, onToggleStatus, onDeleteQu
         <h3 className="mb-3 text-base font-bold text-slate-900">Tambah Paket Kuis TKA</h3>
         {formErr && <p role="alert" className="mb-3 text-xs font-semibold text-rose-600">{formErr}</p>}
         <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <input aria-label="Judul paket kuis" placeholder="Judul Paket Kuis" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={`${inputCls} lg:col-span-2`} />
-          <select aria-label="Mata pelajaran" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value as SubjectKey })} className={inputCls}>
+          <input aria-label="Judul paket kuis" placeholder="Judul Paket Kuis" value={form.title} onChange={(e) => updateField("title", e.target.value)} className={`${inputCls} lg:col-span-2`} />
+          <select aria-label="Mata pelajaran" value={form.subject} onChange={(e) => updateField("subject", e.target.value as SubjectKey)} className={inputCls}>
             {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
-          <select aria-label="Tingkat kesulitan" value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as QuizDifficulty })} className={inputCls}>
+          <select aria-label="Tingkat kesulitan" value={form.difficulty} onChange={(e) => updateField("difficulty", e.target.value as QuizDifficulty)} className={inputCls}>
             {QUIZ_DIFFICULTY_OPTIONS.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
           <div className="grid grid-cols-2 gap-2">
-            <input aria-label="Jumlah soal" type="number" min={1} value={form.questionCount} onChange={(e) => setForm({ ...form, questionCount: Number(e.target.value) })} placeholder="Soal" className={inputCls} />
-            <input aria-label="Durasi menit" type="number" min={1} value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} placeholder="Menit" className={inputCls} />
+            <input aria-label="Jumlah soal" type="number" min={1} value={form.questionCount} onChange={(e) => updateField("questionCount", Number(e.target.value))} placeholder="Soal" className={inputCls} />
+            <input aria-label="Durasi menit" type="number" min={1} value={form.durationMinutes} onChange={(e) => updateField("durationMinutes", Number(e.target.value))} placeholder="Menit" className={inputCls} />
           </div>
           <div className="sm:col-span-2 lg:col-span-5">
             <Button type="submit" size="sm"><Plus className="h-4 w-4" />Simpan Paket Kuis</Button>

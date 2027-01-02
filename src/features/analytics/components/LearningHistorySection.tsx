@@ -7,16 +7,7 @@ import {
 } from "../../../data/learningResourcesData";
 import type { HistoryEntry } from "../../../types/analytics";
 import type { SubjectFilter } from "../../../types/resources";
-
-function formatShortDate(isoDate: string): string {
-  const date = new Date(`${isoDate}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return isoDate;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
+import { formatShortDateId } from "../../../utils/formatters";
 
 function getScoreBadgeClass(accuracy: number): string {
   if (accuracy >= 80) return "bg-emerald-50 text-emerald-700 border-emerald-200";
@@ -74,7 +65,7 @@ export function LearningHistorySection({
                 {entries.map((entry) => (
                   <tr key={entry.id} className="transition hover:bg-slate-50/70">
                     <td className="whitespace-nowrap px-5 py-3.5 text-xs text-slate-500">
-                      {formatShortDate(entry.date)}
+                      {formatShortDateId(entry.date) ?? entry.date}
                     </td>
                     <td className="px-5 py-3.5">
                       <p className="font-semibold text-slate-900">{entry.topic}</p>

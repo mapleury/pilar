@@ -1,4 +1,5 @@
 import type { AccessibilitySettings, ProfileSettings } from "../types/auth";
+import { formatShortDateId } from "../utils/formatters";
 
 const SETTINGS_PREFIX = "pilar_profile_settings_v1_";
 
@@ -35,14 +36,7 @@ export function getDaysUntilTka(dateStr: string): number | null {
 }
 
 export function formatTargetDateId(dateStr: string): string | null {
-  if (!dateStr) return null;
-  const target = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(target.getTime())) return null;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(target);
+  return formatShortDateId(dateStr);
 }
 
 export function applyAccessibilityToDocument(

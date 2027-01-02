@@ -59,8 +59,8 @@ export function AdminStudentsTab({
             <tbody className="divide-y divide-slate-100">
               {filteredUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-slate-50/70">
-                  <td className="px-5 py-3 font-semibold text-slate-900">{u.fullName}</td>
-                  <td className="px-5 py-3 text-xs text-slate-600">{u.email}</td>
+                  <td className="break-words px-5 py-3 font-semibold text-slate-900">{u.fullName}</td>
+                  <td className="break-all px-5 py-3 text-xs text-slate-600">{u.email}</td>
                   <td className="px-5 py-3 text-xs text-slate-600">
                     {u.profile ? `Kelas ${u.profile.grade} · ${u.profile.school}` : "Belum diatur"}
                   </td>

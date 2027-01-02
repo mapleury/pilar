@@ -63,3 +63,27 @@ export function getPasswordStrength(password: string): PasswordStrength | null {
   }
   return { label: "Kuat", score: 3, barClass: "bg-emerald-500", textClass: "text-emerald-600" };
 }
+
+export type RegisterFormFields = {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  acceptTerms: boolean;
+};
+
+export function validateRegisterForm(
+  values: RegisterFormFields
+): Partial<Record<keyof RegisterFormFields, string>> {
+  const errors: Partial<Record<keyof RegisterFormFields, string>> = {};
+  const nameErr = validateRequired(values.fullName, "Nama lengkap");
+  const emailErr = validateEmail(values.email);
+  const passErr = validatePassword(values.password, 8);
+  const confirmErr = validateConfirmPassword(values.password, values.confirmPassword);
+  if (nameErr) errors.fullName = nameErr;
+  if (emailErr) errors.email = emailErr;
+  if (passErr) errors.password = passErr;
+  if (confirmErr) errors.confirmPassword = confirmErr;
+  if (!values.acceptTerms) errors.acceptTerms = "Setujui syarat & ketentuan untuk melanjutkan.";
+  return errors;
+}

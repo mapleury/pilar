@@ -5,18 +5,8 @@ import { MessageSquare, Trash2 } from "lucide-react";
 import { Badge } from "../../../components/ui/Badge";
 import { GlassCard } from "../../../components/ui/GlassCard";
 import type { CommunityPost } from "../../../types/community";
+import { formatShortDateTimeId } from "../../../utils/formatters";
 import { ReplyThread } from "./ReplyThread";
-
-function formatShortTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-}
 
 interface MessageCardProps {
   post: CommunityPost;
@@ -48,7 +38,7 @@ export function MessageCard({
             </span>
             {post.authorRole === "admin" && <Badge tone="orange">Admin</Badge>}
             <span className="text-xs text-slate-400">
-              {formatShortTime(post.createdAt)}
+              {formatShortDateTimeId(post.createdAt)}
             </span>
           </div>
 
@@ -83,7 +73,7 @@ export function MessageCard({
               <ReplyThread
                 postId={post.id}
                 replies={post.replies}
-                formatTime={formatShortTime}
+                formatTime={formatShortDateTimeId}
                 onReply={onReply}
               />
             )}

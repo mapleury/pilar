@@ -34,6 +34,11 @@ export function AdminContentTab({
   const [formErr, setFormErr] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
+  const updateField = <K extends keyof NewFormulaInput>(key: K, value: NewFormulaInput[K]) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (formErr) setFormErr(null);
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.topic.trim() || !form.title.trim() || !form.expression.trim() || !form.variables.trim()) {
@@ -68,13 +73,13 @@ export function AdminContentTab({
             <h3 className="mb-3 text-base font-bold text-slate-900">Tambah Rumus Baru (Sinkron ke Pustaka Rumus)</h3>
             {formErr && <p role="alert" className="mb-3 text-xs font-semibold text-rose-600">{formErr}</p>}
             <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              <select aria-label="Mata pelajaran" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value as SubjectKey })} className={inputCls}>
+              <select aria-label="Mata pelajaran" value={form.subject} onChange={(e) => updateField("subject", e.target.value as SubjectKey)} className={inputCls}>
                 {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-              <input aria-label="Topik" placeholder="Topik (mis. Kinematika)" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} className={inputCls} />
-              <input aria-label="Judul rumus" placeholder="Judul Rumus" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} />
-              <input aria-label="Ekspresi rumus" placeholder="Rumus (mis. v = s / t)" value={form.expression} onChange={(e) => setForm({ ...form, expression: e.target.value })} className={inputCls} />
-              <input aria-label="Keterangan variabel" placeholder="Keterangan Variabel" value={form.variables} onChange={(e) => setForm({ ...form, variables: e.target.value })} className={inputCls} />
+              <input aria-label="Topik" placeholder="Topik (mis. Kinematika)" value={form.topic} onChange={(e) => updateField("topic", e.target.value)} className={inputCls} />
+              <input aria-label="Judul rumus" placeholder="Judul Rumus" value={form.title} onChange={(e) => updateField("title", e.target.value)} className={inputCls} />
+              <input aria-label="Ekspresi rumus" placeholder="Rumus (mis. v = s / t)" value={form.expression} onChange={(e) => updateField("expression", e.target.value)} className={inputCls} />
+              <input aria-label="Keterangan variabel" placeholder="Keterangan Variabel" value={form.variables} onChange={(e) => updateField("variables", e.target.value)} className={inputCls} />
               <div className="sm:col-span-2 lg:col-span-5">
                 <Button type="submit" size="sm"><Plus className="h-4 w-4" />Tambah Rumus</Button>
               </div>

@@ -5,8 +5,7 @@ export function HeroMolecule({ className = "h-36 w-36" }: { className?: string }
       className={className}
       fill="none"
       role="img"
-      aria-label="Ilustrasi struktur molekul 3D"
-    >
+      aria-label="Ilustrasi struktur molekul 3D">
       <defs>
         <radialGradient id="orangeAtom" cx="35%" cy="35%" r="65%">
           <stop offset="0%" stopColor="#FED7AA" />

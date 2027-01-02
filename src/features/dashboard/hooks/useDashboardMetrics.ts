@@ -8,11 +8,11 @@ import {
 } from "../../../services/missionService";
 import type { HistoryEntry } from "../../../types/analytics";
 import {
-  calculateGamificationStats,
   calculateOverallStats,
   calculateSubjectMastery,
   detectWeakTopics,
 } from "../../../utils/analyticsCalculations";
+import { calculateGamificationStats } from "../../../utils/gamificationCalculations";
 import { useAuth } from "../../auth/context/AuthContext";
 
 export function useDashboardMetrics() {

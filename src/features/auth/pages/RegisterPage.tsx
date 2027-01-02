@@ -3,47 +3,23 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, User } from "lucide-react";
-import GlassButton from "../../../../components/ui/glass-button";
+import { Button } from "../../../components/ui/Button";
 import { FormInput } from "../../../components/ui/FormInput";
 import { PasswordStrengthMeter } from "../../../components/ui/PasswordStrengthMeter";
 import {
   getPasswordStrength,
-  validateConfirmPassword,
-  validateEmail,
-  validatePassword,
-  validateRequired,
+  validateRegisterForm,
+  type RegisterFormFields,
 } from "../../../utils/validation";
 import { useAuth } from "../context/AuthContext";
 import { useAuthForm } from "../hooks/useAuthForm";
 import { AuthSplitLayout } from "../layouts/AuthSplitLayout";
 
-type RegisterValues = {
-  fullName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-  acceptTerms: boolean;
-};
-
-function validateRegister(values: RegisterValues) {
-  const errors: Partial<Record<keyof RegisterValues, string>> = {};
-  const nameErr = validateRequired(values.fullName, "Nama lengkap");
-  const emailErr = validateEmail(values.email);
-  const passErr = validatePassword(values.password, 8);
-  const confirmErr = validateConfirmPassword(values.password, values.confirmPassword);
-  if (nameErr) errors.fullName = nameErr;
-  if (emailErr) errors.email = emailErr;
-  if (passErr) errors.password = passErr;
-  if (confirmErr) errors.confirmPassword = confirmErr;
-  if (!values.acceptTerms) errors.acceptTerms = "Setujui syarat & ketentuan untuk melanjutkan.";
-  return errors;
-}
-
 export function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
 
-  const form = useAuthForm<RegisterValues>({
+  const form = useAuthForm<RegisterFormFields>({
     initialValues: {
       fullName: "",
       email: "",
@@ -51,16 +27,14 @@ export function RegisterPage() {
       confirmPassword: "",
       acceptTerms: false,
     },
-    validate: validateRegister,
+    validate: validateRegisterForm,
     onSubmit: async (values) => {
       const result = await register({
         fullName: values.fullName,
         email: values.email,
         password: values.password,
       });
-      if (!result.success) {
-        return result.error ?? "Gagal mendaftar. Silakan coba lagi.";
-      }
+      if (!result.success) return result.error ?? "Gagal mendaftar. Silakan coba lagi.";
       router.push("/pengaturan-awal");
       return null;
     },
@@ -149,9 +123,9 @@ export function RegisterPage() {
           )}
         </div>
 
-        <GlassButton type="submit" className="kuis-glass kuis-wide !max-w-none" contentClassName="text-center font-bold !tracking-normal" disabled={form.isSubmitting}>
+        <Button type="submit" fullWidth size="lg" disabled={form.isSubmitting}>
           {form.isSubmitting ? "Mendaftarkan..." : "Daftar Sekarang"}
-        </GlassButton>
+        </Button>
 
         <p className="pt-3 text-center text-sm text-slate-600">
           Sudah punya akun?{" "}
