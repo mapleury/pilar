@@ -1,20 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import GlassButton from "../../../../components/ui/glass-button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LogOut, Menu, Settings, X } from "lucide-react";
 import { BrandLogo } from "../../../components/ui/BrandLogo";
-import { NAV_LINKS } from "../../../data/landingData";
 import { useAuth } from "../../auth/context/AuthContext";
-import { useActiveSection } from "../hooks/useActiveSection";
 
-const SECTION_IDS = ["tentang", "keunggulan", "fitur"];
+const LINKS = [
+  { id: "tentang", label: "Cara Belajar" },
+  { id: "keunggulan", label: "Visi & Materi" },
+  { id: "fitur", label: "Testimoni" },
+];
+
+/* Scroll to the point where a section has finished animating, so everything is on screen at once. */
+function showSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  const vh = window.innerHeight;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const top = (node: Element) => node.getBoundingClientRect().top + window.scrollY;
+  const board = el.querySelector("[data-board]");
+  let y = top(el);
+  if (!calm && board) y = top(board) - vh * 0.22;
+  else if (!calm) y += (el.offsetHeight - vh) * (id === "tentang" ? 0.95 : 0.685);
+  window.scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
+  return true;
+}
+
+/** Tracks the section in view and makes every "#section" link (navbar and footer) land fully. */
+function useSections() {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const onScroll = () => setActive([...LINKS].reverse().find((l) => (document.getElementById(l.id)?.getBoundingClientRect().top ?? Infinity) < window.innerHeight * 0.4)?.id ?? "");
+    const onClick = (e: MouseEvent) => {
+      const href = (e.target as Element).closest("a")?.getAttribute("href") ?? "";
+      const id = href.split("#")[1];
+      if (id && LINKS.some((l) => l.id === id) && showSection(id)) e.preventDefault();
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+  return active;
+}
 
 export function Navbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
-  const activeSection = useActiveSection(SECTION_IDS);
+  const activeSection = useSections();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -36,16 +75,16 @@ export function Navbar() {
           <BrandLogo />
         </Link>
 
-        <ul className="hidden items-center gap-6 text-sm font-medium md:flex">
-          {NAV_LINKS.map((item) => {
-            const isActive = item.sectionId === activeSection;
+        <ul className="hidden items-center gap-2 text-sm font-medium md:flex">
+          {LINKS.map((item) => {
+            const isActive = item.id === activeSection;
             return (
-              <li key={item.label}>
+              <li key={item.id}>
                 <a
-                  href={item.href}
-                  className={`rounded-lg px-2 py-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5BDB] ${
+                  href={`#${item.id}`}
+                  className={`rounded-full px-4 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5BDB] ${
                     isActive
-                      ? "font-semibold text-[#3B5BDB]"
+                      ? "bg-slate-100 font-semibold text-[#3B5BDB]"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -90,13 +129,7 @@ export function Navbar() {
               >
                 Masuk
               </Link>
-              <Link
-                href="/daftar"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#3B5BDB] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2F4AC2]"
-              >
-                Daftar Gratis
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              <GlassButton size="sm" className="kuis-glass" contentClassName="font-bold" onClick={() => router.push("/daftar")}>Daftar →</GlassButton>
             </>
           )}
         </div>
@@ -115,10 +148,10 @@ export function Navbar() {
       {mobileOpen && (
         <div className="mt-2 rounded-3xl border border-slate-200/80 bg-white/95 p-4 shadow-md backdrop-blur-md md:hidden">
           <ul className="space-y-1">
-            {NAV_LINKS.map((item) => (
-              <li key={item.label}>
+            {LINKS.map((item) => (
+              <li key={item.id}>
                 <a
-                  href={item.href}
+                  href={`#${item.id}`}
                   onClick={() => setMobileOpen(false)}
                   className="block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
@@ -141,7 +174,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="rounded-xl bg-[#3B5BDB] px-4 py-2.5 text-center text-sm font-semibold text-white"
               >
-                Daftar Gratis
+                Daftar
               </Link>
             )}
           </div>
